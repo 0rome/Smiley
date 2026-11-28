@@ -1,7 +1,7 @@
 using UnityEngine;
 using Zenject;
 
-public class HidingBed : InteractableBase, IHideble
+public class HidingBed : HidebleBase
 {
     [SerializeField] private Transform cameraPivot;
 
@@ -20,17 +20,13 @@ public class HidingBed : InteractableBase, IHideble
         }
     }
 
-    public override void Interact()
-    {
-        HidePlayer();
-    }
-    public void HidePlayer()
+    public override void HidePlayer()
     {
         if (!isPlayerInside)
         {
             playerPreviousPosition = playerStateSwitcher.transform.position;
 
-            playerStateSwitcher.DeactivatePlayerControl(this);
+            playerStateSwitcher.DeactivatePlayerControl(this,true);
 
             playerStateSwitcher.transform.position = cameraPivot.position;
             playerStateSwitcher.transform.rotation = cameraPivot.rotation;

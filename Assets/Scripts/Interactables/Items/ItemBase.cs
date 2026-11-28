@@ -19,6 +19,8 @@ public abstract class ItemBase : InteractableBase
     {
         playerInventory.PickItem(this);
 
+        if(itemAudioSource == null || takeItemClip == null) return;
+        
         itemAudioSource.PlayOneShot(takeItemClip);
     }
     public abstract void UseItem();

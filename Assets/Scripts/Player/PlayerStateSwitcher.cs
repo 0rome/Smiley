@@ -32,10 +32,13 @@ public sealed class PlayerStateSwitcher : MonoBehaviour
         ApplyPlayerState();
     }
 
-    public void DeactivatePlayerControl(object blocker)
+    public void DeactivatePlayerControl(object blocker, bool resetLook = false)
     {
         if (blocker == null)
             return;
+
+        if (resetLook)
+            playerLook.ResetLook();
 
         controlBlockers.Add(blocker);
 
@@ -64,9 +67,6 @@ public sealed class PlayerStateSwitcher : MonoBehaviour
         customPassVolume.customPasses[5].enabled = canControl;
 
         characterController.enabled = canControl;
-
-        if (!canControl)
-            playerLook.ResetLook();
 
         playerController.enabled = canControl;
         playerInteractions.enabled = canControl;
