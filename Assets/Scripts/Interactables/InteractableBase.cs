@@ -1,26 +1,14 @@
 using UnityEngine;
 
 public abstract class InteractableBase : MonoBehaviour, IInteractable
-{
-    private string interactableName;
+{   
+    [Header("Name")]
+    [SerializeField] private string interactableName = "Default name";
     public string InteractableName => interactableName;
 
-    private  void Awake()
-    {
-        interactableName = gameObject.name;
-    }
+    public virtual void OnLookEnter(){}
 
-    public virtual void OnLookEnter()
-    {
-       
-    }
+    public virtual void OnLookExit(){}
 
-    public virtual void OnLookExit()
-    {
-       
-    }
-
-    
-    
     public abstract void Interact();
 }
