@@ -84,6 +84,8 @@ public class HeadMotionController : MonoBehaviour
     private float currentRoll;
     private float rollVelocity;
 
+    private bool movementMotionEnabled = true;
+
     private void Start()
     {
         defaultPosition = transform.localPosition;
@@ -108,7 +110,15 @@ public class HeadMotionController : MonoBehaviour
         UpdateCamera(dt);
     }
 
-    public void ResetMovementMotion()
+    public void SetMovementMotionEnabled(bool enabled)
+    {
+        movementMotionEnabled = enabled;
+
+        if (!enabled)
+            ResetMovementMotion();
+    }
+
+    private void ResetMovementMotion()
     {
         gaitPhase = 0f;
         movementBlend = 0f;
@@ -124,20 +134,25 @@ public class HeadMotionController : MonoBehaviour
         landingVelocity = 0f;
 
         positionVelocity = Vector3.zero;
-        rollVelocity = 0f;
         currentRoll = 0f;
+        rollVelocity = 0f;
     }
 
     private void UpdateMovementBlend(float dt)
     {
-        float target = Mathf.InverseLerp(
-            0.1f,
-            movement.IsRunning ? 7f : 4f,
-            movement.CurrentSpeed
-        );
+        float target = 0f;
 
-        if (!movement.IsGrounded)
-            target *= 0.5f;
+        if (movementMotionEnabled)
+        {
+            target = Mathf.InverseLerp(
+                0.1f,
+                movement.IsRunning ? 7f : 4f,
+                movement.CurrentSpeed
+            );
+
+            if (!movement.IsGrounded)
+                target *= 0.5f;
+        }
 
         movementBlend = Mathf.MoveTowards(
             movementBlend,
@@ -148,6 +163,9 @@ public class HeadMotionController : MonoBehaviour
 
     private void UpdateGait(float dt)
     {
+        if (!movementMotionEnabled)
+            return;
+
         float speed = movement.CurrentSpeed;
 
         if (!movement.IsGrounded || speed < 0.1f)
@@ -217,18 +235,23 @@ public class HeadMotionController : MonoBehaviour
 
     private void UpdateInertia(float dt)
     {
-        Vector3 localAcceleration =
-            movement.transform.InverseTransformDirection(
-                movement.PlanarAcceleration
+        Vector3 target = Vector3.zero;
+
+        if (movementMotionEnabled)
+        {
+            Vector3 localAcceleration =
+                movement.transform.InverseTransformDirection(
+                    movement.PlanarAcceleration
+                );
+
+            target = new Vector3(
+                -localAcceleration.x * accelerationPosition,
+                0f,
+                -localAcceleration.z * accelerationPosition
             );
 
-        Vector3 target = new Vector3(
-            -localAcceleration.x * accelerationPosition,
-            0f,
-            -localAcceleration.z * accelerationPosition
-        );
-
-        target = Vector3.ClampMagnitude(target, 0.04f);
+            target = Vector3.ClampMagnitude(target, 0.04f);
+        }
 
         inertiaOffset = Vector3.SmoothDamp(
             inertiaOffset,
@@ -242,7 +265,8 @@ public class HeadMotionController : MonoBehaviour
 
     private void UpdateCamera(float dt)
     {
-        float targetRunBlend = movement.IsRunning ? 1f : 0f;
+        float targetRunBlend =
+            movementMotionEnabled && movement.IsRunning ? 1f : 0f;
 
         runBlend = Mathf.MoveTowards(
             runBlend,
@@ -340,17 +364,21 @@ public class HeadMotionController : MonoBehaviour
                 movement.PlanarAcceleration
             );
 
-        float bodyRoll =
-            Mathf.Sin(gaitPhase) * roll * movementBlend;
+        float bodyRoll = movementMotionEnabled
+            ? Mathf.Sin(gaitPhase) * roll * movementBlend
+            : 0f;
 
-        float bodyPitch =
-            Mathf.Cos(gaitPhase * 2f) * pitch * movementBlend;
+        float bodyPitch = movementMotionEnabled
+            ? Mathf.Cos(gaitPhase * 2f) * pitch * movementBlend
+            : 0f;
 
-        float accelerationRoll =
-            localAcceleration.x * accelerationRotation;
+        float accelerationRoll = movementMotionEnabled
+            ? localAcceleration.x * accelerationRotation
+            : 0f;
 
-        float accelerationPitch =
-            -localAcceleration.z * accelerationRotation;
+        float accelerationPitch = movementMotionEnabled
+            ? -localAcceleration.z * accelerationRotation
+            : 0f;
 
         float mouseX = playerLook != null
             ? playerLook.LookDelta.x

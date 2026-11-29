@@ -17,6 +17,7 @@ public class HidingCloset : HidebleBase
     [SerializeField] private Transform closetDoorTransform;
 
     [Inject] private PlayerStateSwitcher playerStateSwitcher;
+    [Inject] private ScreenClueManager screenClueManager;
 
     private Transform playerTransform;
     private Vector3 doorClosedRotation;
@@ -41,6 +42,8 @@ public class HidingCloset : HidebleBase
 
     private async UniTask GetIn()
     {
+        screenClueManager.ShowClue("Press Space to exit");
+
         isAnimating = true;
 
         playerStateSwitcher.DeactivatePlayerControl(this, true);

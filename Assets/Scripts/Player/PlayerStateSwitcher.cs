@@ -74,6 +74,6 @@ public sealed class PlayerStateSwitcher : MonoBehaviour
         nightVision.enabled = canControl;
         playerFootsteps.enabled = canControl;
 
-        headMotionController.ResetMovementMotion();
+        headMotionController.SetMovementMotionEnabled(canControl);
     }
 }
