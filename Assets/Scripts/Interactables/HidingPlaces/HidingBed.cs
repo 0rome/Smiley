@@ -8,21 +8,13 @@ public class HidingBed : HidebleBase
     [Inject] private PlayerStateSwitcher playerStateSwitcher;
     [Inject] private ScreenClueManager screenClueManager;
 
-    private bool isPlayerInside;
     private Vector3 playerPreviousPosition;
-
-
-    private void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Space) && isPlayerInside)
-        {
-            HidePlayer();
-        }
-    }
 
     public override void HidePlayer()
     {
-        if (!isPlayerInside)
+        MakeHideSound();
+
+        if (!PlayerInside)
         {
             playerPreviousPosition = playerStateSwitcher.transform.position;
 
@@ -33,7 +25,7 @@ public class HidingBed : HidebleBase
 
             screenClueManager.ShowClue("Press Space to exit the bed");
 
-            isPlayerInside = true;
+            PlayerInside = true;
         }
         else
         {
@@ -41,7 +33,7 @@ public class HidingBed : HidebleBase
 
             playerStateSwitcher.ActivatePlayerControl(this);
 
-            isPlayerInside = false;
+            PlayerInside = false;
         }
     }
 }

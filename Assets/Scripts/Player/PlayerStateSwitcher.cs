@@ -12,7 +12,7 @@ public sealed class PlayerStateSwitcher : MonoBehaviour
     [SerializeField] private PlayerLook playerLook;
     [SerializeField] private PlayerFootsteps playerFootsteps;
     [SerializeField] private NightVision nightVision;
-    // [SerializeField] private HeadMotionController headMotionController;
+    [SerializeField] private HeadMotionController headMotionController;
 
     [Header("Other player components")]
     [SerializeField] private CharacterController characterController;
@@ -74,6 +74,6 @@ public sealed class PlayerStateSwitcher : MonoBehaviour
         nightVision.enabled = canControl;
         playerFootsteps.enabled = canControl;
 
-        // headMotionController.enabled = canControl;
+        headMotionController.ResetMovementMotion();
     }
 }

@@ -6,13 +6,34 @@ public abstract class HidebleBase : InteractableBase
     [SerializeField] private AudioSource objectAudioSource;
     [SerializeField] private AudioClip hideClip;
 
+    public bool PlayerInside { get; protected set; }
+
+    protected virtual void Update()
+    {
+        if (PlayerInside && Input.GetKeyDown(KeyCode.Space))
+        {
+            Interact();
+        }
+    }
+
     public override void Interact()
     {
+        if (isAnimating)
+            return;
+
         HidePlayer();
+    }
 
-        if(objectAudioSource == null || hideClip == null) return;
+    protected bool isAnimating;
 
+    public abstract void HidePlayer();
+
+    protected void MakeHideSound()
+    {
+        if (objectAudioSource == null || hideClip == null)
+            return;
+
+        objectAudioSource.pitch = Random.Range(0.65f, 1.05f);
         objectAudioSource.PlayOneShot(hideClip);
     }
-    public abstract void HidePlayer();
 }

@@ -108,6 +108,26 @@ public class HeadMotionController : MonoBehaviour
         UpdateCamera(dt);
     }
 
+    public void ResetMovementMotion()
+    {
+        gaitPhase = 0f;
+        movementBlend = 0f;
+        runBlend = 0f;
+
+        stepOffset = 0f;
+        stepVelocity = 0f;
+
+        inertiaOffset = Vector3.zero;
+        inertiaVelocity = Vector3.zero;
+
+        landingOffset = 0f;
+        landingVelocity = 0f;
+
+        positionVelocity = Vector3.zero;
+        rollVelocity = 0f;
+        currentRoll = 0f;
+    }
+
     private void UpdateMovementBlend(float dt)
     {
         float target = Mathf.InverseLerp(
