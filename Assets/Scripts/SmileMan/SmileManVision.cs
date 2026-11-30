@@ -179,7 +179,8 @@ public class SmileManVision : MonoBehaviour
     private void StopChasing()
     {
         chasingScript.StopChasing();
-        patrollingScript.ResumePatrol(); // Само вернет SmileManState.Patrolling
+
+        patrollingScript.FindClosestToPlayerPoint(lastSeenPosition);
     }
 
 #if UNITY_EDITOR

@@ -45,16 +45,10 @@ public class SmileManChasing : MonoBehaviour
 
     public void StopChasing()
     {
-        // Останавливаем агента физически, чтобы он не скользил и не пытался куда-то идти
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
 
-        // Выключаем анимацию бега
         animator.SetBool(IsRunningHash, false);
-
-        smileManPatrolling.FindClosestToPlayerPoint();
-
-        Debug.Log("Search closest to player point");
     }
 
     public void UpdateDestination(Vector3 targetPosition)

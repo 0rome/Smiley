@@ -38,33 +38,27 @@ public class SmileManPatrolling : MonoBehaviour
         CheckPointDistance();
     }
 
-    public void FindClosestToPlayerPoint()
+    public void FindClosestToPlayerPoint(Vector3 searchPosition)
     {
-        if (points == null || points.Length == 0) return;
-
-        // Проверяем, существует ли игрок
-        if (playerController == null || !playerController.gameObject.activeInHierarchy)
+        if (points == null || points.Length == 0)
         {
             ResumePatrol();
             return;
         }
 
-        // Обновляем позицию игрока прямо перед поиском
-        playerPos = playerController.transform.position;
-
         Transform closest = null;
         float minDistance = float.MaxValue;
 
-        foreach (var item in points)
+        foreach (var point in points)
         {
-            if (item == null) continue;
+            if (point == null) continue;
 
-            float distance = Vector3.Distance(playerPos, item.transform.position);
+            float distance = (point.position - searchPosition).sqrMagnitude;
 
             if (distance < minDistance)
             {
                 minDistance = distance;
-                closest = item;
+                closest = point;
             }
         }
 
@@ -76,11 +70,11 @@ public class SmileManPatrolling : MonoBehaviour
 
         agent.speed = 1f;
         agent.isStopped = false;
+
         isLookingAround = false;
         animator.SetBool(IsLookingAroundHash, false);
 
         smileManController.smileManState = SmileManState.Patrolling;
-
         agent.SetDestination(closest.position);
     }
 
