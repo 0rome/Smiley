@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PlayerFootsteps : MonoBehaviour
+public sealed class PlayerFootsteps : MonoBehaviour
 {
     [System.Serializable]
     public class SurfaceAudio

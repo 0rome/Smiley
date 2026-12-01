@@ -2,7 +2,7 @@
 using UnityEngine;
 using Zenject;
 
-public class PlayerLook : MonoBehaviour
+public sealed class PlayerLook : MonoBehaviour
 {
     [SerializeField] private Transform player;
 

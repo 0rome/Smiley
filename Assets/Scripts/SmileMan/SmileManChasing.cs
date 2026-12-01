@@ -23,7 +23,7 @@ public class SmileManChasing : MonoBehaviour
     {
         smileManPatrolling = smileManController.GetComponent<SmileManPatrolling>();
         agent = GetComponent<NavMeshAgent>();
-        animator = GetComponent<Animator>();
+        animator = GetComponentInChildren<Animator>();
     }
 
     public void StartChasingPlayer()

@@ -3,7 +3,6 @@ using System;
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent(typeof(NavMeshAgent))]
 public sealed class ProceduralWalker : MonoBehaviour
 {
     [Serializable]
@@ -19,6 +18,8 @@ public sealed class ProceduralWalker : MonoBehaviour
         [Min(0f)] public float leadTimeFactor = 0.15f;
         [Min(0f)] public float maxLandingLead = 0.2f;
     }
+
+    [SerializeField] private NavMeshAgent agent;
 
     [Header("IK Targets (Two Bone IK)")]
     [SerializeField] private Transform leftTarget;
@@ -80,8 +81,6 @@ public sealed class ProceduralWalker : MonoBehaviour
     );
 
     public static event Action OnStepEvent;
-
-    private NavMeshAgent agent;
     private SmileManController smileManController;
 
     private Vector3 bodyVelocity;
@@ -107,7 +106,6 @@ public sealed class ProceduralWalker : MonoBehaviour
 
     private void Start()
     {
-        agent = GetComponent<NavMeshAgent>();
         smileManController = GetComponent<SmileManController>();
 
         if (leftTarget == null || rightTarget == null ||

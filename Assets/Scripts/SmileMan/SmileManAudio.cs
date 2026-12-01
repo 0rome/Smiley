@@ -14,6 +14,7 @@ public class SmileManAudio : MonoBehaviour
     [Inject] private SmileManController smileManController;
 
     private SmileManState _previousState;
+    private bool _isSpeaking;
 
     private void Update()
     {
@@ -24,38 +25,71 @@ public class SmileManAudio : MonoBehaviour
     {
         var currentState = smileManController.smileManState;
 
-        // Если состояние не изменилось, ничего не делаем
         if (currentState == _previousState) return;
 
         _previousState = currentState;
 
-        // Распределяем звуки в зависимости от состояния
         switch (currentState)
         {
             case SmileManState.Patrolling:
-                PlayRandomClip(walkingBreathClips, isLoop: true);
+                PlayRandomClip(walkingBreathClips, true);
                 break;
-            case SmileManState.ChasingPlayer: // Или состояние бега
+
+            case SmileManState.ChasingPlayer:
                 PlayRandomChargeClip();
-                PlayRandomClip(runningBreathClips, isLoop: true);
+                PlayRandomClip(runningBreathClips, true);
                 break;
+
             case SmileManState.LookingAround:
-                PlayRandomClip(lookAroundClips, isLoop: false);
+                PlayRandomClip(lookAroundClips, false);
                 break;
+
             default:
-                mainAudioSource.Stop(); // Если состояние нейтральное
+                mainAudioSource.Stop();
+                break;
+        }
+    }
+
+    public void SetSpeaking(bool isSpeaking)
+    {
+        _isSpeaking = isSpeaking;
+
+        if (_isSpeaking)
+        {
+            mainAudioSource.Stop();
+        }
+        else
+        {
+            ResumeBreathing();
+        }
+    }
+
+    private void ResumeBreathing()
+    {
+        if (_isSpeaking) return;
+
+        switch (smileManController.smileManState)
+        {
+            case SmileManState.Patrolling:
+                PlayRandomClip(walkingBreathClips, true);
+                break;
+
+            case SmileManState.ChasingPlayer:
+                PlayRandomClip(runningBreathClips, true);
                 break;
         }
     }
 
     private void PlayRandomClip(AudioClip[] clips, bool isLoop)
     {
-        if (clips == null || clips.Length == 0) return;
+        if (_isSpeaking || clips == null || clips.Length == 0)
+            return;
 
         mainAudioSource.clip = clips[Random.Range(0, clips.Length)];
         mainAudioSource.loop = isLoop;
         mainAudioSource.Play();
     }
+
     private void PlayRandomChargeClip()
     {
         if (chargeClips == null || chargeClips.Length == 0)

@@ -19,7 +19,7 @@ public class SmileManPatrolling : MonoBehaviour
     private void Start()
     {
         agent = GetComponent<NavMeshAgent>();
-        animator = GetComponent<Animator>();
+        animator = GetComponentInChildren<Animator>();
 
         if (points != null && points.Length > 0)
         {
@@ -122,6 +122,9 @@ public class SmileManPatrolling : MonoBehaviour
         animator.SetBool(IsLookingAroundHash, true);
 
         var ct = this.GetCancellationTokenOnDestroy();
+
+        await UniTask.WaitForSeconds(5f);
+        isLookingAround = false;
 
         bool isCanceled = await UniTask.WaitUntil(() => !isLookingAround, cancellationToken: ct)
                                        .SuppressCancellationThrow();

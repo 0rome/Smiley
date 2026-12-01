@@ -2,7 +2,7 @@ using UnityEngine;
 using System;
 using Zenject;
 
-public class PlayerInventory : MonoBehaviour
+public sealed class PlayerInventory : MonoBehaviour
 {
     [Header("Item settings")]
     [SerializeField] private int maxItemSlots = 3;

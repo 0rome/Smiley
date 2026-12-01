@@ -2,7 +2,7 @@
 using UnityEngine;
 using Zenject;
 
-public class PlayerInteraction : MonoBehaviour
+public sealed class PlayerInteraction : MonoBehaviour
 {
     [Header("Settings")]
     [SerializeField] private Camera playerCamera;

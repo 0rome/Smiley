@@ -2,7 +2,7 @@ using Cysharp.Threading.Tasks;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class RandomWhisper : MonoBehaviour
+public sealed class RandomWhisper : MonoBehaviour
 {
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private Transform[] pointsTransform;

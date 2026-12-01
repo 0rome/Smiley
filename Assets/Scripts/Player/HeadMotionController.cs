@@ -1,7 +1,7 @@
 
 using UnityEngine;
 
-public class HeadMotionController : MonoBehaviour
+public sealed class HeadMotionController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private PlayerController movement;
