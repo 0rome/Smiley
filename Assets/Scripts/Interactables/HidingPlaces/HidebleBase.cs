@@ -1,4 +1,5 @@
 using UnityEngine;
+using Zenject;
 
 public abstract class HidebleBase : InteractableBase
 {
@@ -6,27 +7,41 @@ public abstract class HidebleBase : InteractableBase
     [SerializeField] private AudioSource objectAudioSource;
     [SerializeField] private AudioClip hideClip;
 
+    [Header("Enemy Search")]
+    [SerializeField] private Transform enemySearchPoint;
+
+    [Inject] protected PlayerHidingState playerHidingState;
+
+    public Transform EnemySearchPoint => enemySearchPoint;
+
     public bool PlayerInside { get; protected set; }
+    public bool IsPlayerHidingAnimation { get; protected set; }
+
+    protected bool isAnimating;
 
     protected virtual void Update()
     {
         if (PlayerInside && Input.GetKeyDown(KeyCode.Space))
-        {
             Interact();
-        }
     }
 
     public override void Interact()
     {
-        if (isAnimating)
-            return;
-
-        HidePlayer();
+        if (!isAnimating)
+            HidePlayer();
     }
 
-    protected bool isAnimating;
-
     public abstract void HidePlayer();
+
+    protected void NotifyPlayerEntered()
+    {
+        playerHidingState.StartHiding(this);
+    }
+
+    protected void NotifyPlayerExited()
+    {
+        playerHidingState.StopHiding();
+    }
 
     protected void MakeHideSound()
     {

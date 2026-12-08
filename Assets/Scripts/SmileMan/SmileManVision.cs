@@ -18,6 +18,7 @@ public class SmileManVision : MonoBehaviour
     [Inject] private PlayerController playerController;
     [Inject] private SmileManController smileManController;
     [Inject] private CutsceneManager cutsceneManager;
+    [Inject] private PlayerHidingState playerHidingState;
 
     private SmileManChasing chasingScript;
     private SmileManPatrolling patrollingScript;
@@ -48,6 +49,7 @@ public class SmileManVision : MonoBehaviour
         }
 
         canSeePlayer = CheckPlayerInVision();
+        playerHidingState.IsVisibleToEnemy = canSeePlayer;
         HandleTargetTracking();
     }
 
@@ -102,7 +104,13 @@ public class SmileManVision : MonoBehaviour
 
     private void HandleTargetTracking()
     {
-        if (smileManController.smileManState == SmileManState.ChasingPlayer &&
+        // Проверяем, поймал ли враг игрока
+        bool isHidingAnimation =
+        playerHidingState.IsHiding &&
+        playerHidingState.CurrentHidingPlace.IsPlayerHidingAnimation;
+
+        if (!isHidingAnimation &&
+            smileManController.smileManState == SmileManState.ChasingPlayer &&
             chasingScript.HasCaughtPlayer())
         {
             cutsceneManager.PlayCutscene("SmileManCoughtPlayer_Cutscene");
@@ -124,13 +132,37 @@ public class SmileManVision : MonoBehaviour
         }
         else if (smileManController.smileManState == SmileManState.ChasingPlayer)
         {
-            // Игрока не видно, но работает таймер задержки памяти
+            // Проверяем, спрятался ли игрок в укрытие, вход в которое враг видел
+            if (playerHidingState.IsHiding &&
+                playerHidingState.WasSeenEntering)
+            {
+                HidebleBase hidingPlace = playerHidingState.CurrentHidingPlace;
+
+                if (hidingPlace.EnemySearchPoint == null)
+                {
+                    Debug.LogWarning(
+                        $"У укрытия {hidingPlace.name} не назначен Enemy Search Point!",
+                        hidingPlace);
+
+                    return;
+                }
+
+                // Направляем врага к конкретному укрытию
+                lastSeenPosition = hidingPlace.EnemySearchPoint.position;
+
+                chasingScript.StartChasingPoint();
+
+                chasingScript.UpdateDestination(lastSeenPosition);
+
+                return;
+            }
+
+            // Обычная логика потери игрока
             if (loseSightTimer > 0f)
             {
                 loseSightTimer -= Time.deltaTime;
 
-                // ВАЖНО: пока таймер активен, обновляем позицию, чтобы враг 
-                // преследовал игрока за углом или вокруг препятствий (столов)
+                // Пока таймер активен, обновляем позицию игрока
                 lastSeenPosition = playerController.transform.position;
 
                 chasingScript.UpdateDestination(lastSeenPosition);
@@ -151,7 +183,7 @@ public class SmileManVision : MonoBehaviour
         }
         else if (smileManController.smileManState == SmileManState.ChasingPoint)
         {
-            // Движение к точке звука
+            // Движение к точке звука или месту укрытия
             if (!chasingScript.HasReachedTarget())
             {
                 chasingScript.UpdateDestination(lastSeenPosition);

@@ -8,6 +8,7 @@ public class GameInstaller : MonoInstaller
     [SerializeField] private PlayerController player;
     [SerializeField] private PlayerInventory playerInventory;
     [SerializeField] private PlayerStateSwitcher playerStateSwitcher;
+    [SerializeField] private PlayerHidingState playerHidingState;
     [SerializeField] private SmileManController smileManController;
     [SerializeField] private ScreenClueManager screenClueManager;
     [SerializeField] private CutsceneManager cutsceneManager;
@@ -21,6 +22,9 @@ public class GameInstaller : MonoInstaller
             .AsSingle();
         Container.Bind<PlayerInventory>()
             .FromInstance(playerInventory)
+            .AsSingle();
+        Container.Bind<PlayerHidingState>()
+            .FromInstance(playerHidingState)
             .AsSingle();
         Container.Bind<SmileManController>()
             .FromInstance(smileManController)

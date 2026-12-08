@@ -44,6 +44,10 @@ public class HidingBed : HidebleBase
     {
         isAnimating = true;
 
+        IsPlayerHidingAnimation = true;
+
+        NotifyPlayerEntered();
+
         MakeHideSound();
 
         playerPreviousPosition = playerTransform.position;
@@ -80,6 +84,9 @@ public class HidingBed : HidebleBase
 
         PlayerInside = true;
 
+        IsPlayerHidingAnimation = false;
+        PlayerInside = true;
+
         screenClueManager.ShowClue("Press Space to exit");
 
         isAnimating = false;
@@ -88,6 +95,10 @@ public class HidingBed : HidebleBase
     private async UniTask Exit()
     {
         isAnimating = true;
+
+        IsPlayerHidingAnimation = true;
+
+        NotifyPlayerExited();
 
         MakeHideSound();
 
@@ -118,6 +129,9 @@ public class HidingBed : HidebleBase
 
         await sequence.AsyncWaitForCompletion();
 
+        PlayerInside = false;
+
+        IsPlayerHidingAnimation = false;
         PlayerInside = false;
 
         playerStateSwitcher.ActivatePlayerControl(this);

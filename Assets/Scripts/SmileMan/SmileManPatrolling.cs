@@ -5,6 +5,7 @@ using Zenject;
 
 public class SmileManPatrolling : MonoBehaviour
 {
+    [SerializeField] private float patrolingSpeed = 1f;
     [SerializeField] private Transform[] points;
 
     private NavMeshAgent agent;
@@ -102,7 +103,7 @@ public class SmileManPatrolling : MonoBehaviour
 
     public void ResumePatrol()
     {
-        agent.speed = 1f;
+        agent.speed = patrolingSpeed;
         agent.isStopped = false;
         isLookingAround = false;
         animator.SetBool(IsLookingAroundHash, false);

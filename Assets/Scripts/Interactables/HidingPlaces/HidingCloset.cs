@@ -46,6 +46,10 @@ public class HidingCloset : HidebleBase
 
         isAnimating = true;
 
+        IsPlayerHidingAnimation = true;
+
+        NotifyPlayerEntered();
+
         playerStateSwitcher.DeactivatePlayerControl(this, true);
 
         // Перемещаем игрока к точке входа
@@ -93,12 +97,20 @@ public class HidingCloset : HidebleBase
             .AsyncWaitForCompletion();
 
         PlayerInside = true;
+
+        IsPlayerHidingAnimation = false;
+        PlayerInside = true;
+
         isAnimating = false;
     }
 
     private async UniTask GetOut()
     {
         isAnimating = true;
+
+        IsPlayerHidingAnimation = true;
+
+        NotifyPlayerExited();
 
         // Открываем дверь
         MakeHideSound();
@@ -138,6 +150,9 @@ public class HidingCloset : HidebleBase
             .SetEase(Ease.InOutSine)
             .AsyncWaitForCompletion();
 
+        PlayerInside = false;
+
+        IsPlayerHidingAnimation = false;
         PlayerInside = false;
 
         playerStateSwitcher.ActivatePlayerControl(this);
