@@ -13,7 +13,7 @@ public class SmileManAudio : MonoBehaviour
 
     [Inject] private SmileManController smileManController;
 
-    private SmileManState _previousState;
+    private SmileManStateType _previousState;
     private bool _isSpeaking;
 
     private void Update()
@@ -31,16 +31,16 @@ public class SmileManAudio : MonoBehaviour
 
         switch (currentState)
         {
-            case SmileManState.Patrolling:
+            case SmileManStateType.Patrolling:
                 PlayRandomClip(walkingBreathClips, true);
                 break;
 
-            case SmileManState.ChasingPlayer:
+            case SmileManStateType.ChasingPlayer:
                 PlayRandomChargeClip();
                 PlayRandomClip(runningBreathClips, true);
                 break;
 
-            case SmileManState.LookingAround:
+            case SmileManStateType.LookingAround:
                 PlayRandomClip(lookAroundClips, false);
                 break;
 
@@ -70,11 +70,11 @@ public class SmileManAudio : MonoBehaviour
 
         switch (smileManController.smileManState)
         {
-            case SmileManState.Patrolling:
+            case SmileManStateType.Patrolling:
                 PlayRandomClip(walkingBreathClips, true);
                 break;
 
-            case SmileManState.ChasingPlayer:
+            case SmileManStateType.ChasingPlayer:
                 PlayRandomClip(runningBreathClips, true);
                 break;
         }

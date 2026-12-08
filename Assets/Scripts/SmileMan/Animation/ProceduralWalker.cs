@@ -236,7 +236,7 @@ public sealed class ProceduralWalker : MonoBehaviour
             return false;
 
         if (smileManController != null &&
-            smileManController.smileManState == SmileManState.LookingAround)
+            smileManController.smileManState == SmileManStateType.LookingAround)
             return false;
 
         return true;
@@ -249,8 +249,8 @@ public sealed class ProceduralWalker : MonoBehaviour
 
         switch (smileManController.smileManState)
         {
-            case SmileManState.ChasingPlayer:
-            case SmileManState.ChasingPoint:
+            case SmileManStateType.ChasingPlayer:
+            case SmileManStateType.Investigating:
                 return run;
 
             default:

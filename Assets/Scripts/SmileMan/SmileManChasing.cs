@@ -32,7 +32,7 @@ public class SmileManChasing : MonoBehaviour
         agent.isStopped = false;
         animator.SetBool(IsRunningHash, true);
 
-        smileManController.smileManState = SmileManState.ChasingPlayer;
+        smileManController.smileManState = SmileManStateType.Investigating;
     }
     public void StartChasingPoint()
     {
@@ -40,7 +40,7 @@ public class SmileManChasing : MonoBehaviour
         agent.isStopped = false;
         animator.SetBool(IsRunningHash, true);
 
-        smileManController.smileManState = SmileManState.ChasingPoint;
+        smileManController.smileManState = SmileManStateType.Investigating;
     }
 
     public void StopChasing()

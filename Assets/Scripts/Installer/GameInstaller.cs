@@ -12,6 +12,7 @@ public class GameInstaller : MonoInstaller
     [SerializeField] private SmileManController smileManController;
     [SerializeField] private ScreenClueManager screenClueManager;
     [SerializeField] private CutsceneManager cutsceneManager;
+    [SerializeField] private GameManager gameManager;
     [SerializeField] private PlotActionManager plotActionManager;
     [SerializeField] private InputSettings inputSettings;
 
@@ -43,6 +44,9 @@ public class GameInstaller : MonoInstaller
             .AsSingle();
         Container.Bind<PlayerStateSwitcher>()
             .FromInstance(playerStateSwitcher)
+            .AsSingle();
+        Container.Bind<GameManager>()
+            .FromInstance(gameManager)
             .AsSingle();
     }
 }

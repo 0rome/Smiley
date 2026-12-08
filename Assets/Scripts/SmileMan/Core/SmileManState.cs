@@ -1,16 +1,21 @@
-using UnityEngine;
-
-public class SmileManState1 : MonoBehaviour
+ public abstract class SmileManState
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    protected readonly SmileManController Controller;
+
+    public SmileManStateType StateType { get; }
+
+    protected SmileManState(
+        SmileManController controller,
+        SmileManStateType stateType)
     {
-        
+        Controller = controller;
+        StateType = stateType;
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public virtual void Enter() { }
+
+    public virtual void Update() { }
+
+    public virtual void Exit() { }
 }
+

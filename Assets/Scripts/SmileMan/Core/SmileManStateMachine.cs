@@ -1,16 +1,31 @@
-using UnityEngine;
-
-public class SmileManStateMachine : MonoBehaviour
+public sealed class SmileManStateMachine
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public SmileManState CurrentState { get; private set; }
+
+    public void ChangeState(SmileManState newState)
     {
-        
+        if (newState == null)
+            return;
+
+        if (CurrentState == newState)
+            return;
+
+        CurrentState?.Exit();
+
+        CurrentState = newState;
+
+        CurrentState.Enter();
     }
 
-    // Update is called once per frame
-    void Update()
+    public void Update()
     {
-        
+        CurrentState?.Update();
+    }
+
+    public void ClearState()
+    {
+        CurrentState?.Exit();
+        CurrentState = null;
     }
 }
+

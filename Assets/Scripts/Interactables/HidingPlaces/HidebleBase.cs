@@ -24,6 +24,10 @@ public abstract class HidebleBase : InteractableBase
         if (PlayerInside && Input.GetKeyDown(KeyCode.Space))
             Interact();
     }
+    public virtual void SearchByEnemy()
+    {
+        Debug.Log($"SmileMan проверяет укрытие: {name}", this);
+    }
 
     public override void Interact()
     {

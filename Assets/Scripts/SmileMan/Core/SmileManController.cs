@@ -1,50 +1,118 @@
+
 using UnityEngine;
 
-
-public enum SmileManState
+public enum SmileManStateType
 {
     Patrolling,
     LookingAround,
     ChasingPlayer,
-    ChasingPoint
+    Investigating,
+    SearchingHidingPlace
 }
 
 public sealed class SmileManController : MonoBehaviour
 {
-    public SmileManState smileManState;
+    [Header("State")]
+    public SmileManStateType smileManState;
 
-    [Header("Components")]
-    [SerializeField] private SmileManPatrolling smileManPatrolling;
-    [SerializeField] private SmileManChasing smileManChasing;
-    [SerializeField] private SmileManVision smileManVision;
-    [SerializeField] private SmileManDoors smileManDoors;
-    [SerializeField] private SmilemanFootstepsAudio smilemanFootstepsAudio;
-    [SerializeField] private SmileManAudio smileManAudio;
+    [Header("Movement")]
+    [SerializeField] private SmileManMovement movement;
 
-    [Header("Other components")]
+    [Header("Other Components")]
     [SerializeField] private CapsuleCollider capsuleCollider;
-    
+
+    [Header("Patrol Settings")]
+    [SerializeField] private float patrolSpeed = 1f;
+    [SerializeField] private Transform[] patrolPoints;
+
+    [Header("Perception")]
+    [SerializeField] private SmileManPerception perception;
+
+    [Header("Hiding")]
+    [SerializeField] private PlayerHidingState playerHidingState;
+
+    [Header("Animation")]
+    [SerializeField] private SmileManAnimationController animationController;
+
+    public float PatrolSpeed => patrolSpeed;
+    public Transform[] PatrolPoints => patrolPoints;
+    public SmileManPerception Perception => perception;
+    public PlayerHidingState PlayerHidingState => playerHidingState;
+    public SmileManMovement Movement => movement;
+
+    public SmileManAnimationController AnimationController =>
+        animationController;
+
+    public SmileManStateMachine StateMachine { get; private set; }
+
+    private void Awake()
+    {
+        if (perception == null)
+            perception = GetComponent<SmileManPerception>();
+
+        if (movement == null)
+            movement = GetComponent<SmileManMovement>();
+
+        if (animationController == null)
+            animationController =
+                GetComponent<SmileManAnimationController>();
+
+        StateMachine = new SmileManStateMachine();
+    }
+
+    private void Start()
+    {
+        ActivateSmileMan();
+    }
+
+    private void Update()
+    {
+        StateMachine?.Update();
+
+        UpdateAnimations();
+    }
+
+    private void UpdateAnimations()
+    {
+        if (animationController == null || movement == null)
+            return;
+
+        bool shouldRun =
+            smileManState == SmileManStateType.ChasingPlayer ||
+            smileManState == SmileManStateType.Investigating ||
+            smileManState == SmileManStateType.SearchingHidingPlace;
+
+        animationController.UpdateMovementAnimation(
+            shouldRun,
+            movement.IsMoving
+        );
+    }
+
+    public void ChangeState(SmileManState newState)
+    {
+        if (newState == null)
+            return;
+
+        StateMachine.ChangeState(newState);
+        smileManState = newState.StateType;
+    }
 
     public void ActivateSmileMan()
     {
-        smileManPatrolling.enabled = true;
-        smileManChasing.enabled = true;
-        smileManVision.enabled = true;
-        smileManDoors.enabled = true;
-        smilemanFootstepsAudio.enabled = true;
-        smileManAudio.enabled = true;
+        if (capsuleCollider != null)
+            capsuleCollider.enabled = true;
 
-        capsuleCollider.enabled = true;
+        ChangeState(new PatrolState(this));
     }
+
     public void DeactivateSmileMan()
     {
-        smileManPatrolling.enabled = false;
-        smileManChasing.enabled = false;
-        smileManVision.enabled = false;
-        smileManDoors.enabled = false;
-        smilemanFootstepsAudio.enabled = false;
-        smileManAudio.enabled = false;
+        StateMachine?.ClearState();
 
-        capsuleCollider.enabled = false;
+        if (capsuleCollider != null)
+            capsuleCollider.enabled = false;
+
+        if (animationController != null)
+            animationController.ResetAnimations();
     }
 }

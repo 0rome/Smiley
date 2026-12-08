@@ -12,7 +12,7 @@ public class SmileManHeadAim : MonoBehaviour
 
     private void Update()
     {
-        float targetWeight = smileManController.smileManState == SmileManState.ChasingPlayer? 1f: 0f;
+        float targetWeight = smileManController.smileManState == SmileManStateType.ChasingPlayer? 1f: 0f;
 
         headMultiAimConstraint.weight = Mathf.Lerp(headMultiAimConstraint.weight, targetWeight, transitionSpeed * Time.deltaTime);
     }

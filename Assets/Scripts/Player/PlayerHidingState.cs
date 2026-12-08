@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public sealed class PlayerHidingState : MonoBehaviour
@@ -12,8 +13,11 @@ public sealed class PlayerHidingState : MonoBehaviour
 
     public void StartHiding(HidebleBase hidingPlace)
     {
-        CurrentHidingPlace = hidingPlace;
+        if (hidingPlace == null || IsHiding)
+            return;
+
         WasSeenEntering = IsVisibleToEnemy;
+        CurrentHidingPlace = hidingPlace;
     }
 
     public void StopHiding()

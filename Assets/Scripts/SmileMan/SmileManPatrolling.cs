@@ -34,7 +34,7 @@ public class SmileManPatrolling : MonoBehaviour
 
     private void Update()
     {
-        if (smileManController.smileManState != SmileManState.Patrolling) return;
+        if (smileManController.smileManState != SmileManStateType.Patrolling) return;
 
         CheckPointDistance();
     }
@@ -75,13 +75,13 @@ public class SmileManPatrolling : MonoBehaviour
         isLookingAround = false;
         animator.SetBool(IsLookingAroundHash, false);
 
-        smileManController.smileManState = SmileManState.Patrolling;
+        smileManController.smileManState = SmileManStateType.Patrolling;
         agent.SetDestination(closest.position);
     }
 
     private void CheckPointDistance()
     {
-        if (smileManController.smileManState != SmileManState.Patrolling) return;
+        if (smileManController.smileManState != SmileManStateType.Patrolling) return;
         if (points == null || points.Length == 0 || isLookingAround) return;
 
         // Проверяем, действительно ли агент дошёл до Конечной цели, а не застрял на тупиковом обрыве пути
@@ -108,14 +108,14 @@ public class SmileManPatrolling : MonoBehaviour
         isLookingAround = false;
         animator.SetBool(IsLookingAroundHash, false);
 
-        smileManController.smileManState = SmileManState.Patrolling;
+        smileManController.smileManState = SmileManStateType.Patrolling;
 
         MoveToRandomPoint();
     }
 
     private async UniTaskVoid LookAroundAsync()
     {
-        smileManController.smileManState = SmileManState.LookingAround;
+        smileManController.smileManState = SmileManStateType.LookingAround;
 
         isLookingAround = true;
         agent.isStopped = true;

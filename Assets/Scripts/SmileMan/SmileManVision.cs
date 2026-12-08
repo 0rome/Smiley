@@ -41,7 +41,7 @@ public class SmileManVision : MonoBehaviour
     {
         if (!IsPlayerValid())
         {
-            if (smileManController.smileManState == SmileManState.ChasingPlayer)
+            if (smileManController.smileManState == SmileManStateType.ChasingPlayer)
             {
                 StopChasing();
             }
@@ -110,7 +110,7 @@ public class SmileManVision : MonoBehaviour
         playerHidingState.CurrentHidingPlace.IsPlayerHidingAnimation;
 
         if (!isHidingAnimation &&
-            smileManController.smileManState == SmileManState.ChasingPlayer &&
+            smileManController.smileManState == SmileManStateType.ChasingPlayer &&
             chasingScript.HasCaughtPlayer())
         {
             cutsceneManager.PlayCutscene("SmileManCoughtPlayer_Cutscene");
@@ -123,14 +123,14 @@ public class SmileManVision : MonoBehaviour
             lastSeenPosition = playerController.transform.position;
             loseSightTimer = loseSightDelay;
 
-            if (smileManController.smileManState != SmileManState.ChasingPlayer)
+            if (smileManController.smileManState != SmileManStateType.ChasingPlayer)
             {
                 chasingScript.StartChasingPlayer();
             }
 
             chasingScript.UpdateDestination(lastSeenPosition);
         }
-        else if (smileManController.smileManState == SmileManState.ChasingPlayer)
+        else if (smileManController.smileManState == SmileManStateType.ChasingPlayer)
         {
             // Проверяем, спрятался ли игрок в укрытие, вход в которое враг видел
             if (playerHidingState.IsHiding &&
@@ -181,7 +181,7 @@ public class SmileManVision : MonoBehaviour
                 }
             }
         }
-        else if (smileManController.smileManState == SmileManState.ChasingPoint)
+        else if (smileManController.smileManState == SmileManStateType.Investigating)
         {
             // Движение к точке звука или месту укрытия
             if (!chasingScript.HasReachedTarget())
@@ -198,7 +198,7 @@ public class SmileManVision : MonoBehaviour
     // Публичный метод для внешнего вызова (например, от звуковых триггеров)
     public void HearSound(Vector3 soundPosition)
     {
-        if (smileManController.smileManState != SmileManState.ChasingPoint)
+        if (smileManController.smileManState != SmileManStateType.Investigating)
         {
             chasingScript.StartChasingPoint();
         }

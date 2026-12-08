@@ -14,7 +14,7 @@ public class MusicAndJumpscares : MonoBehaviour
     [Inject] private SmileManController smileManController;
 
     private float mainAudioSourceVolume;
-    private SmileManState _previousState;
+    private SmileManStateType _previousState;
     private CancellationTokenSource _fadeCts;
 
     private void Start()
@@ -33,7 +33,7 @@ public class MusicAndJumpscares : MonoBehaviour
 
         switch (currentState)
         {
-            case SmileManState.ChasingPlayer:
+            case SmileManStateType.ChasingPlayer:
                 _fadeCts?.Cancel();
                 _fadeCts = null;
                 mainAudioSource.volume = mainAudioSourceVolume;
