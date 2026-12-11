@@ -82,8 +82,8 @@ public sealed class SmileManCatchController : MonoBehaviour
             yield return null;
         }
 
-        //yield return new WaitForSeconds(1.5f);
-        //screenBlurManager.PlayForward();
+        yield return new WaitForSeconds(1.5f);
+        screenBlurManager.PlayForward();
 
         // Ждём окончания анимации.
         while (animator.GetCurrentAnimatorStateInfo(0)

@@ -25,11 +25,11 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _Blur: 0
-    - _Chromatic: 0
-    - _Darkness: 0
-    - _Distortion: 0
-    - _GlowIntensity: 0
+    - _Blur: 1
+    - _Chromatic: 2
+    - _Darkness: 1
+    - _Distortion: 2
+    - _GlowIntensity: 3
     - _GlowThreshold: 0
     - _Speed: 0
     m_Colors: []
