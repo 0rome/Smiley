@@ -15,7 +15,7 @@ public sealed class SearchHidingPlaceState : SmileManState
     public SearchHidingPlaceState(
         SmileManController controller,
         HidebleBase hidingPlace)
-        : base(controller, SmileManStateType.Investigating)
+        : base(controller, SmileManStateType.SearchingHidingPlace)
     {
         this.hidingPlace = hidingPlace;
         movement = controller.Movement;
@@ -26,7 +26,9 @@ public sealed class SearchHidingPlaceState : SmileManState
     {
         if (movement == null || hidingPlace == null)
         {
-            Debug.LogError("SearchHidingPlaceState: отсутствуют необходимые ссылки!");
+            Debug.LogError(
+                "SearchHidingPlaceState: отсутствуют необходимые ссылки!");
+
             ReturnToPatrol();
             return;
         }
@@ -47,7 +49,8 @@ public sealed class SearchHidingPlaceState : SmileManState
         movement.SetSpeed(2f);
         movement.MoveTo(hidingPlace.EnemySearchPoint.position);
 
-        Debug.Log($"SmileMan направляется проверить: {hidingPlace.name}");
+        Debug.Log(
+            $"SmileMan направляется проверить: {hidingPlace.name}");
     }
 
     public override void Update()
@@ -62,6 +65,7 @@ public sealed class SearchHidingPlaceState : SmileManState
             return;
         }
 
+        // Этап 1: движение к точке укрытия.
         if (!isSearching)
         {
             if (!movement.HasReachedDestination())
@@ -69,18 +73,39 @@ public sealed class SearchHidingPlaceState : SmileManState
 
             movement.StopMovement();
 
+            // Этап 2: точное выравнивание позиции и поворота.
+            movement.SnapToPoint(hidingPlace.EnemySearchPoint);
+
             hidingPlace.SearchByEnemy();
 
             isSearching = true;
             searchTimer = 0f;
 
-            Debug.Log($"SmileMan начал проверять: {hidingPlace.name}");
+            Debug.Log(
+                $"SmileMan занял точную позицию у укрытия: {hidingPlace.name}");
 
+            if (Controller.CutsceneManager == null)
+            {
+                Debug.LogError(
+                    "SearchHidingPlaceState: CutsceneManager равен NULL!");
+
+                return;
+            }
+
+            // Этап 3: запуск ани.
             Controller.AnimationController.SetTrigger("LookUnderBed_1");
 
             return;
         }
 
+        // Этап 4: ждём завершения Timeline.
+        if (Controller.CutsceneManager != null &&
+            Controller.CutsceneManager.IsPlaying)
+        {
+            return;
+        }
+
+        // Этап 5: продолжаем проверку после катсцены.
         searchTimer += Time.deltaTime;
 
         if (searchTimer >= SearchDuration)

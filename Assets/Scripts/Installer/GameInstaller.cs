@@ -15,6 +15,7 @@ public class GameInstaller : MonoInstaller
     [SerializeField] private GameManager gameManager;
     [SerializeField] private PlotActionManager plotActionManager;
     [SerializeField] private InputSettings inputSettings;
+    [SerializeField] private ScreenBlurManager screenBlurManager;
 
     public override void InstallBindings()
     {
@@ -47,6 +48,9 @@ public class GameInstaller : MonoInstaller
             .AsSingle();
         Container.Bind<GameManager>()
             .FromInstance(gameManager)
+            .AsSingle();
+        Container.Bind<ScreenBlurManager>()
+            .FromInstance(screenBlurManager)
             .AsSingle();
     }
 }

@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using Zenject;
 
 public enum SmileManStateType
 {
@@ -7,7 +8,8 @@ public enum SmileManStateType
     LookingAround,
     ChasingPlayer,
     Investigating,
-    SearchingHidingPlace
+    SearchingHidingPlace,
+    Catching
 }
 
 public sealed class SmileManController : MonoBehaviour
@@ -34,16 +36,24 @@ public sealed class SmileManController : MonoBehaviour
     [Header("Animation")]
     [SerializeField] private SmileManAnimationController animationController;
 
+    [Header("Catch")]
+    [SerializeField] private SmileManCatchController catchController;
+
+
+    public SmileManStateMachine StateMachine { get; private set; } // State Machine
+
+
     public float PatrolSpeed => patrolSpeed;
     public Transform[] PatrolPoints => patrolPoints;
     public SmileManPerception Perception => perception;
     public PlayerHidingState PlayerHidingState => playerHidingState;
     public SmileManMovement Movement => movement;
+    public SmileManAnimationController AnimationController => animationController;
+    public CutsceneManager CutsceneManager => cutsceneManager;
+    public SmileManCatchController CatchController => catchController;
 
-    public SmileManAnimationController AnimationController =>
-        animationController;
 
-    public SmileManStateMachine StateMachine { get; private set; }
+    [Inject] private CutsceneManager cutsceneManager;
 
     private void Awake()
     {
@@ -56,6 +66,9 @@ public sealed class SmileManController : MonoBehaviour
         if (animationController == null)
             animationController =
                 GetComponent<SmileManAnimationController>();
+
+        if (catchController == null)
+            catchController = GetComponent<SmileManCatchController>();
 
         StateMachine = new SmileManStateMachine();
     }
@@ -114,5 +127,8 @@ public sealed class SmileManController : MonoBehaviour
 
         if (animationController != null)
             animationController.ResetAnimations();
+
+        if (catchController != null)
+            catchController.CancelCatch();
     }
 }

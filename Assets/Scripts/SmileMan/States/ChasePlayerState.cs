@@ -13,8 +13,6 @@ public sealed class ChasePlayerState : SmileManState
     private float loseSightTimer;
     private Vector3 lastSeenPosition;
 
-    private bool caughtPlayer;
-
     public ChasePlayerState(SmileManController controller)
         : base(controller, SmileManStateType.ChasingPlayer)
     {
@@ -26,7 +24,6 @@ public sealed class ChasePlayerState : SmileManState
     public override void Enter()
     {
         loseSightTimer = LoseSightDelay;
-        caughtPlayer = false;
 
         if (movement == null || perception == null)
         {
@@ -44,7 +41,7 @@ public sealed class ChasePlayerState : SmileManState
 
     public override void Update()
     {
-        if (movement == null || perception == null || caughtPlayer)
+        if (movement == null || perception == null)
             return;
 
         if (perception.CanSeePlayer)
@@ -52,7 +49,6 @@ public sealed class ChasePlayerState : SmileManState
             lastSeenPosition = perception.PlayerPosition;
             loseSightTimer = LoseSightDelay;
 
-            // Проверка поимки игрока.
             if (TryCatchPlayer())
                 return;
 
@@ -68,7 +64,6 @@ public sealed class ChasePlayerState : SmileManState
             return;
         }
 
-        // Проверяем, видел ли враг вход игрока в укрытие.
         if (playerHidingState != null &&
             playerHidingState.IsHiding &&
             playerHidingState.WasSeenEntering)
@@ -83,8 +78,6 @@ public sealed class ChasePlayerState : SmileManState
             return;
         }
 
-        // Если вход в укрытие не был замечен,
-        // исследуем последнюю известную позицию.
         Controller.ChangeState(
             new InvestigateState(Controller, lastSeenPosition)
         );
@@ -100,7 +93,7 @@ public sealed class ChasePlayerState : SmileManState
         if (distance > CatchDistance)
             return false;
 
-        // Не ловим игрока во время анимации входа в укрытие.
+        // Не ловим игрока во время входа в укрытие.
         if (playerHidingState != null &&
             playerHidingState.IsHiding &&
             playerHidingState.CurrentHidingPlace != null &&
@@ -109,18 +102,8 @@ public sealed class ChasePlayerState : SmileManState
             return false;
         }
 
-        caughtPlayer = true;
-
-        movement.StopMovement();
-
-        Debug.Log("SmileMan поймал игрока!", Controller);
+        Controller.ChangeState(new CatchPlayerState(Controller));
 
         return true;
-    }
-
-    public override void Exit()
-    {
-        loseSightTimer = 0f;
-        caughtPlayer = false;
     }
 }

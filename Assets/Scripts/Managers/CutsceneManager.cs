@@ -1,8 +1,6 @@
 
-using Unity.DemoTeam.Hair;
 using UnityEngine;
 using UnityEngine.Playables;
-using Zenject;
 
 public class CutsceneManager : MonoBehaviour
 {
@@ -12,11 +10,24 @@ public class CutsceneManager : MonoBehaviour
     [Header("Cutscenes")]
     [SerializeField] private PlayableAsset[] cutscenes;
 
+    public bool IsPlaying =>
+        playableDirector != null &&
+        playableDirector.state == PlayState.Playing;
+
+
     public void PlayCutscene(string cutsceneName)
     {
+        Debug.Log($"[CutsceneManager] Запрос: {cutsceneName}");
+
         if (playableDirector == null)
         {
-            Debug.LogError("PlayableDirector is not assigned!", this);
+            Debug.LogError("[CutsceneManager] PlayableDirector не назначен!");
+            return;
+        }
+
+        if (cutscenes == null)
+        {
+            Debug.LogError("[CutsceneManager] Массив cutscenes равен NULL!");
             return;
         }
 
@@ -25,17 +36,29 @@ public class CutsceneManager : MonoBehaviour
             if (cutscene == null)
                 continue;
 
-            if (cutscene.name == cutsceneName)
-            {
-                playableDirector.Stop();
-                playableDirector.playableAsset = cutscene;
-                playableDirector.Play();
-                return;
-            }
+            Debug.Log($"[CutsceneManager] Проверяю: {cutscene.name}");
+
+            if (cutscene.name != cutsceneName)
+                continue;
+
+            Debug.Log($"[CutsceneManager] Найдена катсцена: {cutscene.name}");
+
+            playableDirector.Stop();
+            playableDirector.playableAsset = cutscene;
+            playableDirector.Play();
+
+            Debug.Log(
+                $"[CutsceneManager] Play вызван. Состояние Director: {playableDirector.state}"
+            );
+
+            return;
         }
 
-        Debug.LogWarning($"Cutscene '{cutsceneName}' not found!", this);
+        Debug.LogWarning(
+            $"[CutsceneManager] Катсцена '{cutsceneName}' не найдена!"
+        );
     }
+
 
     public void StopCutscene()
     {

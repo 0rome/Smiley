@@ -71,7 +71,19 @@ public sealed class SmileManMovement : MonoBehaviour
 
         agent.isStopped = false;
     }
+    public void SnapToPoint(Transform target)
+    {
+        if (target == null)
+            return;
 
+        agent.ResetPath();
+        agent.Warp(target.position);
+
+        transform.SetPositionAndRotation(
+            target.position,
+            target.rotation
+        );
+    }
     public void ResetPath()
     {
         if (!CanMove())
