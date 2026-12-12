@@ -73,11 +73,6 @@ public sealed class SmileManController : MonoBehaviour
         StateMachine = new SmileManStateMachine();
     }
 
-    private void Start()
-    {
-        ActivateSmileMan();
-    }
-
     private void Update()
     {
         StateMachine?.Update();

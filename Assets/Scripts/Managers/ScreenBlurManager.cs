@@ -35,29 +35,17 @@ public class ScreenBlurManager : MonoBehaviour
     private Tween effectTween;
     private CustomPass screenPass;
 
-    private static readonly int BlurID =
-        Shader.PropertyToID("_Blur");
-
-    private static readonly int DistortionID =
-        Shader.PropertyToID("_Distortion");
-
-    private static readonly int ChromaticID =
-        Shader.PropertyToID("_Chromatic");
-
-    private static readonly int GlowID =
-        Shader.PropertyToID("_GlowIntensity");
-
-    private static readonly int DarknessID =
-        Shader.PropertyToID("_Darkness");
+    private static readonly int BlurID = Shader.PropertyToID("_Blur");
+    private static readonly int DistortionID = Shader.PropertyToID("_Distortion");
+    private static readonly int ChromaticID = Shader.PropertyToID("_Chromatic");
+    private static readonly int GlowID = Shader.PropertyToID("_GlowIntensity");
+    private static readonly int DarknessID = Shader.PropertyToID("_Darkness");
 
     private void Awake()
     {
         if (screenEffectMaterial == null || customPassVolume == null)
         {
-            Debug.LogError(
-                "ScreenBlurManager: Не назначен Material или CustomPassVolume!",
-                this);
-
+            Debug.LogError("ScreenBlurManager: Не назначен Material или CustomPassVolume!", this);
             enabled = false;
             return;
         }
@@ -66,10 +54,7 @@ public class ScreenBlurManager : MonoBehaviour
 
         if (screenPass == null)
         {
-            Debug.LogError(
-                $"ScreenBlurManager: Custom Pass '{customPassName}' не найден!",
-                this);
-
+            Debug.LogError($"ScreenBlurManager: Custom Pass '{customPassName}' не найден!", this);
             enabled = false;
             return;
         }
@@ -89,24 +74,14 @@ public class ScreenBlurManager : MonoBehaviour
         }
     }
 
-    public void PlayForward()
+    public void PlayForward(float animationDuration = -1f)
     {
-        AnimateEffect(1f, duration);
+        AnimateEffect(true, animationDuration < 0f ? duration : animationDuration);
     }
 
-    public void PlayBackward()
+    public void PlayBackward(float animationDuration = -1f)
     {
-        AnimateEffect(0f, duration);
-    }
-
-    public void PlayForward(float animationDuration)
-    {
-        AnimateEffect(1f, animationDuration);
-    }
-
-    public void PlayBackward(float animationDuration)
-    {
-        AnimateEffect(0f, animationDuration);
+        AnimateEffect(false, animationDuration < 0f ? duration : animationDuration);
     }
 
     public void StopAnimation()
@@ -122,72 +97,58 @@ public class ScreenBlurManager : MonoBehaviour
         if (screenEffectMaterial == null)
             return;
 
-        screenEffectMaterial.SetFloat(BlurID, 0f);
-        screenEffectMaterial.SetFloat(DistortionID, 0f);
-        screenEffectMaterial.SetFloat(ChromaticID, 0f);
-        screenEffectMaterial.SetFloat(GlowID, 0f);
-        screenEffectMaterial.SetFloat(DarknessID, 0f);
-
+        SetValues(0f);
         SetPassEnabled(false);
     }
 
-    private void AnimateEffect(float target, float animationDuration)
+    private void AnimateEffect(bool forward, float animationDuration)
     {
         if (screenEffectMaterial == null || screenPass == null)
             return;
 
         StopAnimation();
 
-        if (target > 0f)
-            SetPassEnabled(true);
+        // Включаем Pass перед началом анимации.
+        SetPassEnabled(true);
 
-        float startBlur = screenEffectMaterial.GetFloat(BlurID);
-        float startDistortion = screenEffectMaterial.GetFloat(DistortionID);
-        float startChromatic = screenEffectMaterial.GetFloat(ChromaticID);
-        float startGlow = screenEffectMaterial.GetFloat(GlowID);
-        float startDarkness = screenEffectMaterial.GetFloat(DarknessID);
+        // Всегда начинаем строго с 0 или 1.
+        float start = forward ? 0f : 1f;
+        float end = forward ? 1f : 0f;
 
-        float endBlur = targetDistortion * target;
-        float endDistortion = targetWaveDistortion * target;
-        float endChromatic = targetChromatic * target;
-        float endGlow = targetGlow * target;
-        float endDarkness = targetDarkness * target;
+        SetValues(start);
 
-        float progress = 0f;
+        float progress = start;
 
         effectTween = DOTween.To(
             () => progress,
             value =>
             {
                 progress = value;
-
-                screenEffectMaterial.SetFloat(
-                    BlurID, Mathf.Lerp(startBlur, endBlur, value));
-
-                screenEffectMaterial.SetFloat(
-                    DistortionID, Mathf.Lerp(startDistortion, endDistortion, value));
-
-                screenEffectMaterial.SetFloat(
-                    ChromaticID, Mathf.Lerp(startChromatic, endChromatic, value));
-
-                screenEffectMaterial.SetFloat(
-                    GlowID, Mathf.Lerp(startGlow, endGlow, value));
-
-                screenEffectMaterial.SetFloat(
-                    DarknessID, Mathf.Lerp(startDarkness, endDarkness, value));
+                SetValues(value);
             },
-            1f,
+            end,
             Mathf.Max(0f, animationDuration)
         )
         .SetEase(ease)
         .SetUpdate(true)
         .OnComplete(() =>
         {
-            if (target <= 0f)
+            SetValues(end);
+
+            if (!forward)
                 SetPassEnabled(false);
 
             effectTween = null;
         });
+    }
+
+    private void SetValues(float multiplier)
+    {
+        screenEffectMaterial.SetFloat(BlurID, targetDistortion * multiplier);
+        screenEffectMaterial.SetFloat(DistortionID, targetWaveDistortion * multiplier);
+        screenEffectMaterial.SetFloat(ChromaticID, targetChromatic * multiplier);
+        screenEffectMaterial.SetFloat(GlowID, targetGlow * multiplier);
+        screenEffectMaterial.SetFloat(DarknessID, targetDarkness * multiplier);
     }
 
     private void SetPassEnabled(bool value)
@@ -199,7 +160,6 @@ public class ScreenBlurManager : MonoBehaviour
     private void OnDestroy()
     {
         StopAnimation();
-
         SetPassEnabled(false);
     }
 }
