@@ -1,4 +1,5 @@
 
+using DG.Tweening.Core.Easing;
 using System.Collections;
 using UnityEngine;
 using Zenject;
@@ -18,6 +19,7 @@ public sealed class SmileManCatchController : MonoBehaviour
     [SerializeField] private Camera catchCamera;
 
     [Inject] private ScreenBlurManager screenBlurManager;
+    [Inject] private GameManager gameManager;
 
     private object currentBlocker;
     private Coroutine catchRoutine;
@@ -96,6 +98,8 @@ public sealed class SmileManCatchController : MonoBehaviour
         IsCatching = false;
         IsFinished = true;
         catchRoutine = null;
+
+        gameManager.StartNextDay();
 
         Debug.Log("Анимация поимки завершена!", this);
     }

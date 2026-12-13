@@ -1,9 +1,13 @@
+using TMPro.Examples;
 using Unity.VisualScripting;
 using UnityEngine;
 using Zenject;
 
 public class GameManager : MonoBehaviour
 {
+    [Header("References")]
+    [SerializeField] private CameraController cameraController;
+
     [Header("Start points")]
     [SerializeField] private Transform[] playerStartPoints;
     [SerializeField] private Transform[] smileManStartPoints;
@@ -11,6 +15,7 @@ public class GameManager : MonoBehaviour
     [Inject] private PlayerController playerController;
     [Inject] private SmileManController smileManController;
     [Inject] private ScreenBlurManager screenBlurManager;
+    [Inject] private CutsceneManager cutsceneManager;
 
     private PlayerAnimation playerAnimation;
 
@@ -19,25 +24,34 @@ public class GameManager : MonoBehaviour
     {
         playerAnimation = playerController.gameObject.GetComponent<PlayerAnimation>();
 
-        StartGame();
+        StartFirstDay();
     }
-
-    private void StartGame()
+    public void StartNextDay()
     {
+        Debug.Log("Start next day");
+
         screenBlurManager.PlayBackward(3f);
+
+
+        int randNum = GetRandomNum(playerStartPoints);
+
+        smileManController.transform.position = smileManStartPoints[randNum].position;
+        playerController.transform.position = playerStartPoints[randNum].position;
+
+        smileManController.ResetSmileMan();
 
         playerAnimation.PlayerWakeUo();
 
-        //smileManController.transform.position = GetRandomPoint(smileManStartPoints).position;
-        //playerController.transform.position = GetRandomPoint(playerStartPoints).position;
-
-        smileManController.ActivateSmileMan();
+        cameraController.ReturnToPlayerCamera();
     }
 
-    private Transform GetRandomPoint(Transform[] points)
+    private void StartFirstDay()
     {
-        int rand = Random.Range(0, points.Length);
+        cutsceneManager.PlayCutscene("FirstWake_Cutscene");
+    }
 
-        return points[rand];
+    private int GetRandomNum(Transform[] points)
+    {
+       return Random.Range(0, points.Length);
     }
 }

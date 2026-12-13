@@ -126,4 +126,25 @@ public sealed class SmileManController : MonoBehaviour
         if (catchController != null)
             catchController.CancelCatch();
     }
+    public void ResetSmileMan()
+    {
+        // Очищаем текущее состояние
+        StateMachine?.ClearState();
+
+        // Сбрасываем перемещение
+        movement?.StopMovement();
+
+        // Сбрасываем анимации
+        animationController?.ResetAnimations();
+
+        // Сбрасываем захват игрока
+        catchController?.CancelCatch();
+
+        // Возвращаем коллайдер
+        if (capsuleCollider != null)
+            capsuleCollider.enabled = true;
+
+        // Возвращаем исходное состояние
+        ChangeState(new PatrolState(this));
+    }
 }
