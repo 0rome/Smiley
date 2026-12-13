@@ -21,6 +21,7 @@ public sealed class SmileManPerception : MonoBehaviour
     [Inject] private PlayerHidingState playerHidingState;
 
     public bool CanSeePlayer { get; private set; }
+    public bool CanDetectPlayer { get; private set; } = true;
 
     public Vector3 PlayerPosition =>
         playerController != null
@@ -35,8 +36,24 @@ public sealed class SmileManPerception : MonoBehaviour
             playerHidingState.IsVisibleToEnemy = CanSeePlayer;
     }
 
+    public void SetDetectionEnabled(bool enabled)
+    {
+        CanDetectPlayer = enabled;
+
+        if (!enabled)
+        {
+            CanSeePlayer = false;
+
+            if (playerHidingState != null)
+                playerHidingState.IsVisibleToEnemy = false;
+        }
+    }
+
     private bool CheckPlayerInVision()
     {
+        if (!CanDetectPlayer)
+            return false;
+
         if (playerController == null ||
             !playerController.gameObject.activeInHierarchy)
         {

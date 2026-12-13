@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using TMPro.Examples;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -28,23 +29,34 @@ public class GameManager : MonoBehaviour
     }
     public void StartNextDay()
     {
+        StartNextDayAsync().Forget();
+    }
+    private async UniTask StartNextDayAsync()
+    {
         Debug.Log("Start next day");
 
         screenBlurManager.PlayBackward(3f);
 
+        smileManController.gameObject.SetActive(false);
 
         int randNum = GetRandomNum(playerStartPoints);
 
-        smileManController.transform.position = smileManStartPoints[randNum].position;
+        smileManController.Movement.SnapToPoint(smileManStartPoints[randNum]
+);
         playerController.transform.position = playerStartPoints[randNum].position;
 
         smileManController.ResetSmileMan();
+        smileManController.Perception.SetDetectionEnabled(false);
 
         playerAnimation.PlayerWakeUo();
 
         cameraController.ReturnToPlayerCamera();
-    }
 
+        await UniTask.WaitForSeconds(1f);
+
+        smileManController.gameObject.SetActive(true);
+        smileManController.Perception.SetDetectionEnabled(true);
+    }
     private void StartFirstDay()
     {
         cutsceneManager.PlayCutscene("FirstWake_Cutscene");
