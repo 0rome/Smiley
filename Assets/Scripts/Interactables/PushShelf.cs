@@ -1,6 +1,8 @@
+
 using UnityEngine;
 using DG.Tweening;
 
+[RequireComponent(typeof(Rigidbody))]
 public class PushShelf : InteractableBase
 {
     [Header("Settings")]
@@ -13,13 +15,20 @@ public class PushShelf : InteractableBase
     [SerializeField] private AudioClip[] openClips;
     [SerializeField] private AudioClip[] closeClips;
 
+    private Rigidbody rb;
+
     private Vector3 startPosition;
-    private bool isExtended = false;
-    private bool isAnimating = false;
+    private bool isExtended;
+    private bool isAnimating;
+
+    private void Awake()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
 
     private void Start()
     {
-        startPosition = transform.localPosition;
+        startPosition = rb.position;
     }
 
     public override void Interact()
@@ -28,12 +37,13 @@ public class PushShelf : InteractableBase
 
         isAnimating = true;
 
-        // Воспроизводим звук открытия или закрытия
         PlaySound(isExtended ? closeClips : openClips);
 
-        Vector3 targetPosition = isExtended ? startPosition : startPosition + pushOffset;
+        Vector3 targetPosition = isExtended
+            ? startPosition
+            : startPosition + transform.TransformVector(pushOffset);
 
-        transform.DOLocalMove(targetPosition, moveDuration)
+        rb.DOMove(targetPosition, moveDuration)
             .SetEase(moveEase)
             .OnComplete(() =>
             {
@@ -44,17 +54,17 @@ public class PushShelf : InteractableBase
 
     private void PlaySound(AudioClip[] clips)
     {
-        if (clips == null || clips.Length == 0 || audioSource == null) return;
+        if (clips == null || clips.Length == 0 || audioSource == null)
+            return;
 
-        AudioClip clipToPlay = clips[Random.Range(0, clips.Length)];
-        if (clipToPlay != null)
-        {
-            audioSource.PlayOneShot(clipToPlay);
-        }
+        AudioClip clip = clips[Random.Range(0, clips.Length)];
+
+        if (clip != null)
+            audioSource.PlayOneShot(clip);
     }
 
     private void OnDestroy()
     {
-        DOTween.Kill(transform);
+        DOTween.Kill(rb);
     }
 }

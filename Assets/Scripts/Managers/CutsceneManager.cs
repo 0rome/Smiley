@@ -78,7 +78,7 @@ public class CutsceneManager : MonoBehaviour
 
     private void OnCutsceneFinished(PlayableDirector director)
     {
-        playerAnimator.enabled = true;
+        playerAnimator.enabled = false;
         ActivateAll();
 
         Debug.Log("[CutsceneManager] Катсцена завершена.");
