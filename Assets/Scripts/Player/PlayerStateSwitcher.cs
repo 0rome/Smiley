@@ -76,4 +76,9 @@ public sealed class PlayerStateSwitcher : MonoBehaviour
 
         headMotionController.SetMovementMotionEnabled(canControl);
     }
+    public void ClearAllBlockers()
+    {
+        controlBlockers.Clear();
+        ApplyPlayerState();
+    }
 }

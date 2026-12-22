@@ -1,4 +1,3 @@
-
 Shader "Custom/ScreenBlur"
 {
     Properties

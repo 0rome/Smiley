@@ -1,3 +1,10 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:6b78db9a25f5e35aff817526f9bbf73d5836346f73bfd50d30439f47d2a92d7c
-size 204
+fileFormatVersion: 2
+guid: ecce4e0b1c6df264980919c41d26542a
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  ignoreFastBuildMode: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

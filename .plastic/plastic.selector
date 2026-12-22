@@ -1,0 +1,4 @@
+repository "Arth_horror/Arth_horror@10171009987000@cloud"
+  path "/"
+    br "/main"
+    co "/main"

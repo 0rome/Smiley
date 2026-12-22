@@ -17,6 +17,7 @@ public class GameManager : MonoBehaviour
     [Inject] private SmileManController smileManController;
     [Inject] private ScreenBlurManager screenBlurManager;
     [Inject] private CutsceneManager cutsceneManager;
+    [Inject] private PlayerHidingState playerHidingState;
 
     private PlayerAnimation playerAnimation;
 
@@ -34,6 +35,16 @@ public class GameManager : MonoBehaviour
     private async UniTask StartNextDayAsync()
     {
         Debug.Log("Start next day");
+
+        // 2. Если игрок был пойман в укрытии — принудительно выводим его из состояния пряток
+        if (playerHidingState != null && playerHidingState.CurrentHidingPlace != null)
+        {
+            playerHidingState.CurrentHidingPlace.ForceResetHiding();
+        }
+        else if (playerHidingState != null)
+        {
+            playerHidingState.StopHiding();
+        }
 
         screenBlurManager.PlayBackward(3f);
 

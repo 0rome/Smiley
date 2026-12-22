@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public sealed class SearchHidingPlaceState : SmileManState
@@ -26,19 +25,14 @@ public sealed class SearchHidingPlaceState : SmileManState
     {
         if (movement == null || hidingPlace == null)
         {
-            Debug.LogError(
-                "SearchHidingPlaceState: отсутствуют необходимые ссылки!");
-
+            Debug.LogError("SearchHidingPlaceState: отсутствуют необходимые ссылки!");
             ReturnToPatrol();
             return;
         }
 
         if (hidingPlace.EnemySearchPoint == null)
         {
-            Debug.LogWarning(
-                $"У укрытия {hidingPlace.name} не назначен EnemySearchPoint!",
-                hidingPlace);
-
+            Debug.LogWarning($"У укрытия {hidingPlace.name} не назначен EnemySearchPoint!", hidingPlace);
             ReturnToPatrol();
             return;
         }
@@ -49,8 +43,7 @@ public sealed class SearchHidingPlaceState : SmileManState
         movement.SetSpeed(2f);
         movement.MoveTo(hidingPlace.EnemySearchPoint.position);
 
-        Debug.Log(
-            $"SmileMan направляется проверить: {hidingPlace.name}");
+        Debug.Log($"SmileMan направляется проверить: {hidingPlace.name}");
     }
 
     public override void Update()
@@ -58,8 +51,12 @@ public sealed class SearchHidingPlaceState : SmileManState
         if (movement == null || hidingPlace == null)
             return;
 
-        // Если враг снова увидел игрока — возобновляем погоню.
-        if (perception != null && perception.CanSeePlayer)
+        // Если уже идёт поимка игрока — ничего больше не делаем, ждём конца катсцены поимки
+        if (Controller.CatchController != null && Controller.CatchController.IsCatching)
+            return;
+
+        // Если враг снова увидел игрока (и он ещё не начал обыск) — возобновляем погоню.
+        if (!isSearching && perception != null && perception.CanSeePlayer)
         {
             Controller.ChangeState(new ChasePlayerState(Controller));
             return;
@@ -75,37 +72,55 @@ public sealed class SearchHidingPlaceState : SmileManState
 
             // Этап 2: точное выравнивание позиции и поворота.
             movement.SnapToPoint(hidingPlace.EnemySearchPoint);
-
             hidingPlace.SearchByEnemy();
 
             isSearching = true;
             searchTimer = 0f;
 
-            Debug.Log(
-                $"SmileMan занял точную позицию у укрытия: {hidingPlace.name}");
+            Debug.Log($"SmileMan занял точную позицию у укрытия: {hidingPlace.name}");
 
-            if (Controller.CutsceneManager == null)
+            // Этап 3: ПРОВЕРКА — ИГРОК ВНУТРИ ИЛИ НЕТ?
+            if (hidingPlace.PlayerInside)
             {
-                Debug.LogError(
-                    "SearchHidingPlaceState: CutsceneManager равен NULL!");
+                if (Controller.CatchController != null)
+                {
+                    // БЫЛО:
+                    // Controller.CatchController.BeginCatch(this, hidingPlace.EnemyCatchState);
 
+                    // СТАЛО: передаём false, чтобы камера не переключалась
+                    Controller.CatchController.BeginCatch(
+                        this,
+                        hidingPlace.EnemyCatchState,
+                        switchCamera: false
+                    );
+                }
+                else
+                {
+                    Debug.LogError("SearchHidingPlaceState: CatchController равен NULL!");
+                }
                 return;
             }
 
-            // Этап 3: запуск ани.
-            Controller.AnimationController.SetTrigger("LookUnderBed_1");
+            // Если укрытие пустое — запускаем обычную анимацию осмотра
+            if (!string.IsNullOrEmpty(hidingPlace.EnemySearchTrigger))
+            {
+                Controller.AnimationController.SetTrigger(hidingPlace.EnemySearchTrigger);
+            }
+            else
+            {
+                Debug.LogWarning($"У укрытия {hidingPlace.name} не задан триггер анимации поиска!", hidingPlace);
+            }
 
             return;
         }
 
-        // Этап 4: ждём завершения Timeline.
-        if (Controller.CutsceneManager != null &&
-            Controller.CutsceneManager.IsPlaying)
+        // Этап 4: ждём завершения Timeline (если он используется для пустого обыска).
+        if (Controller.CutsceneManager != null && Controller.CutsceneManager.IsPlaying)
         {
             return;
         }
 
-        // Этап 5: продолжаем проверку после катсцены.
+        // Этап 5: продолжаем проверку пустого укрытия после анимации.
         searchTimer += Time.deltaTime;
 
         if (searchTimer >= SearchDuration)

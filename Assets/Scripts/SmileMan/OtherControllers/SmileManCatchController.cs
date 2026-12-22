@@ -1,5 +1,3 @@
-
-using DG.Tweening.Core.Easing;
 using System.Collections;
 using UnityEngine;
 using Zenject;
@@ -11,7 +9,7 @@ public sealed class SmileManCatchController : MonoBehaviour
     [SerializeField] private PlayerStateSwitcher playerStateSwitcher;
 
     [Header("Animation")]
-    [SerializeField] private string catchAnimationState = "Catch";
+    [SerializeField] private string defaultCatchState = "Catch";
     [SerializeField] private float transitionDuration = 0.15f;
 
     [Header("Camera")]
@@ -23,63 +21,64 @@ public sealed class SmileManCatchController : MonoBehaviour
 
     private object currentBlocker;
     private Coroutine catchRoutine;
+    private bool didSwitchCamera;
 
     public bool IsCatching { get; private set; }
     public bool IsFinished { get; private set; }
 
-    public bool BeginCatch(object blocker)
+    // Добавлен опциональный параметр customAnimationState
+    public bool BeginCatch(
+    object blocker,
+    string customAnimationState = null,
+    bool switchCamera = true)
     {
         if (IsCatching || blocker == null)
             return false;
 
-        if (animationController == null ||
-            animationController.Animator == null)
+        if (animationController == null || animationController.Animator == null)
         {
-            Debug.LogError(
-                "SmileManCatchController: Animator не найден!",
-                this);
+            Debug.LogError("SmileManCatchController: Animator не найден!", this);
             return false;
         }
 
         if (playerStateSwitcher == null)
         {
-            Debug.LogError(
-                "SmileManCatchController: PlayerStateSwitcher не назначен!",
-                this);
+            Debug.LogError("SmileManCatchController: PlayerStateSwitcher не назначен!", this);
             return false;
         }
 
         currentBlocker = blocker;
-
         IsCatching = true;
         IsFinished = false;
+        didSwitchCamera = switchCamera;
 
-        playerStateSwitcher.DeactivatePlayerControl(
-            currentBlocker,
-            true
-        );
+        playerStateSwitcher.DeactivatePlayerControl(currentBlocker, true);
 
-        cameraController.SwitchToCutsceneCamera(catchCamera);
+        // Переключаем камеру только если это разрешено
+        if (didSwitchCamera && cameraController != null)
+        {
+            cameraController.SwitchToCutsceneCamera(catchCamera);
+        }
 
         animationController.SetRunning(false);
 
-        catchRoutine = StartCoroutine(PlayCatchAnimation());
+        string targetState = string.IsNullOrEmpty(customAnimationState)
+            ? defaultCatchState
+            : customAnimationState;
+
+        catchRoutine = StartCoroutine(PlayCatchAnimation(targetState));
 
         return true;
     }
 
-    private IEnumerator PlayCatchAnimation()
+    private IEnumerator PlayCatchAnimation(string targetState)
     {
         Animator animator = animationController.Animator;
 
-        animationController.CrossFade(
-            catchAnimationState,
-            transitionDuration
-        );
+        animationController.CrossFade(targetState, transitionDuration);
 
         // Ждём перехода в нужное состояние Animator.
-        while (!animator.GetCurrentAnimatorStateInfo(0)
-                   .IsName(catchAnimationState))
+        while (!animator.GetCurrentAnimatorStateInfo(0).IsName(targetState))
         {
             yield return null;
         }
@@ -88,8 +87,7 @@ public sealed class SmileManCatchController : MonoBehaviour
         screenBlurManager.PlayForward();
 
         // Ждём окончания анимации.
-        while (animator.GetCurrentAnimatorStateInfo(0)
-                   .IsName(catchAnimationState) &&
+        while (animator.GetCurrentAnimatorStateInfo(0).IsName(targetState) &&
                animator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f)
         {
             yield return null;
@@ -99,9 +97,15 @@ public sealed class SmileManCatchController : MonoBehaviour
         IsFinished = true;
         catchRoutine = null;
 
+        if (currentBlocker != null && playerStateSwitcher != null)
+        {
+            playerStateSwitcher.ActivatePlayerControl(currentBlocker);
+            currentBlocker = null;
+        }
+
         gameManager.StartNextDay();
 
-        Debug.Log("Анимация поимки завершена!", this);
+        Debug.Log($"Анимация поимки ({targetState}) завершена!", this);
     }
 
     public void CancelCatch()
@@ -121,7 +125,6 @@ public sealed class SmileManCatchController : MonoBehaviour
             cameraController.ReturnToPlayerCamera();
 
         currentBlocker = null;
-
         IsCatching = false;
         IsFinished = false;
     }

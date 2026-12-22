@@ -15,8 +15,7 @@ public class HidingBed : HidebleBase
     [Header("References")]
     [SerializeField] private Transform entryPoint;
     [SerializeField] private Transform hidePoint;
-
-    [Inject] private PlayerStateSwitcher playerStateSwitcher;
+    
     [Inject] private ScreenClueManager screenClueManager;
 
     private Transform playerTransform;
