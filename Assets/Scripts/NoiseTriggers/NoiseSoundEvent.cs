@@ -14,13 +14,7 @@ public class NoiseSoundEvent : MonoBehaviour
         {
             foreach (var col in colliders)
             {
-                // Ищем SmileManVision на самом коллайдере или в его родителях
-                SmileManVision vision = col.GetComponentInParent<SmileManVision>();
-                if (vision != null)
-                {
-                    vision.HearSound(transform.position);
-                    Debug.Log("Noise event triggered для врага: " + col.name);
-                }
+               
             }
         }
         else
