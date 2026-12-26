@@ -16,7 +16,6 @@ public class HidingCloset : HidebleBase
     [SerializeField] private Transform hidingPoint;
     [SerializeField] private Transform closetDoorTransform;
 
-    [Inject] private PlayerStateSwitcher playerStateSwitcher;
     [Inject] private ScreenClueManager screenClueManager;
 
     private Transform playerTransform;

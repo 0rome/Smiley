@@ -33,7 +33,7 @@ public sealed class ChasePlayerState : SmileManState
             return;
         }
 
-        movement.SetSpeed(3.5f);
+        movement.SetSpeed(Controller.ChaseSpeed);
 
         lastSeenPosition = perception.PlayerPosition;
         movement.MoveTo(lastSeenPosition);

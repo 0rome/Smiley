@@ -28,6 +28,9 @@ public sealed class SmileManController : MonoBehaviour
     [SerializeField] private Transform[] patrolPoints;
 
     [Header("Perception")]
+    [SerializeField] private float chaseSpeed = 3f;
+
+    [Header("Perception")]
     [SerializeField] private SmileManPerception perception;
 
     [Header("Hiding")]
@@ -44,6 +47,7 @@ public sealed class SmileManController : MonoBehaviour
 
 
     public float PatrolSpeed => patrolSpeed;
+    public float ChaseSpeed => chaseSpeed;
     public Transform[] PatrolPoints => patrolPoints;
     public SmileManPerception Perception => perception;
     public PlayerHidingState PlayerHidingState => playerHidingState;

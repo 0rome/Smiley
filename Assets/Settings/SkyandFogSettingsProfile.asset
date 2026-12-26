@@ -259,6 +259,9 @@ MonoBehaviour:
   directionalLightsOnly:
     m_OverrideState: 0
     m_Value: 0
+  volumetricLightingDensityCutoff:
+    m_OverrideState: 0
+    m_Value: 0
 --- !u!114 &-3837161063865331537
 MonoBehaviour:
   m_ObjectHideFlags: 3
