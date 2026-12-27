@@ -168,6 +168,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 404820c4cf36ad944862fa59c56064f0, type: 2}
     - {fileID: 11400000, guid: 2384dbf2c1c420f45a792fbc315fbfb1, type: 2}
     - {fileID: 11400000, guid: c8bb2c9facedd064e9309f25989a9c86, type: 2}
+    - {fileID: 11400000, guid: b15258bf7268dce449b126956f46fd67, type: 2}
 --- !u!114 &-7906026556897207749
 MonoBehaviour:
   m_ObjectHideFlags: 3

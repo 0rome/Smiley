@@ -1,21 +1,19 @@
-
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
-public class CameraController : MonoBehaviour
+public sealed class CameraController : MonoBehaviour
 {
     [Header("Cameras")]
     [SerializeField] private Camera playerCamera;
 
-    [Header("SmileMan aim constraint")]
+    [Header("SmileMan Aim")]
     [SerializeField] private MultiAimConstraint multiAimConstraint;
 
     private Camera currentCutsceneCamera;
 
     private void Awake()
     {
-        if (multiAimConstraint != null && playerCamera != null)
-            SetAimTarget(playerCamera.transform);
+        SetAimTarget(playerCamera.transform);
     }
 
     public void SwitchToCutsceneCamera(Camera targetCamera)
@@ -41,7 +39,6 @@ public class CameraController : MonoBehaviour
 
         playerCamera.enabled = true;
 
-        // Возвращаем слежение за обычной камерой игрока.
         SetAimTarget(playerCamera.transform);
 
         currentCutsceneCamera = null;
@@ -52,15 +49,50 @@ public class CameraController : MonoBehaviour
         var data = multiAimConstraint.data;
         var sources = data.sourceObjects;
 
-        if (sources.Count == 0)
+        bool found = false;
+
+        for (int i = 0; i < sources.Count; i++)
         {
-            Debug.LogError("MultiAimConstraint не имеет Source Objects!");
+            bool isTarget = sources[i].transform == target;
+
+            sources.SetWeight(i, isTarget ? 1f : 0f);
+
+            if (isTarget)
+                found = true;
+        }
+
+        if (!found)
+        {
+            Debug.LogError(
+                $"CameraController: Target {target.name} отсутствует в Source Objects!",
+                this
+            );
+
             return;
         }
 
-        sources.SetTransform(0, target);
-
         data.sourceObjects = sources;
         multiAimConstraint.data = data;
+    }
+
+    public void SwitchToCutsceneCameraFromCurrentView(Camera targetCamera)
+    {
+        if (playerCamera == null || targetCamera == null)
+            return;
+
+        targetCamera.transform.SetPositionAndRotation(
+            playerCamera.transform.position,
+            playerCamera.transform.rotation
+        );
+
+        SetAimTarget(targetCamera.transform);
+
+        if (currentCutsceneCamera != null)
+            currentCutsceneCamera.enabled = false;
+
+        playerCamera.enabled = false;
+        targetCamera.enabled = true;
+
+        currentCutsceneCamera = targetCamera;
     }
 }

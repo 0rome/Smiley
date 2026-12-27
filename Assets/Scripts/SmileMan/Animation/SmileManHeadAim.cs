@@ -1,9 +1,8 @@
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 using Zenject;
 
-public class SmileManHeadAim : MonoBehaviour
+public sealed class SmileManHeadAim : MonoBehaviour
 {
     [SerializeField] private MultiAimConstraint headMultiAimConstraint;
     [SerializeField] private float transitionSpeed = 2f;
@@ -12,8 +11,19 @@ public class SmileManHeadAim : MonoBehaviour
 
     private void Update()
     {
-        float targetWeight = smileManController.smileManState == SmileManStateType.ChasingPlayer? 1f: 0f;
+        if (smileManController == null || headMultiAimConstraint == null)
+            return;
 
-        headMultiAimConstraint.weight = Mathf.Lerp(headMultiAimConstraint.weight, targetWeight, transitionSpeed * Time.deltaTime);
+        bool shouldAim =
+            smileManController.smileManState == SmileManStateType.ChasingPlayer ||
+            smileManController.smileManState == SmileManStateType.Catching;
+
+        float targetWeight = shouldAim ? 1f : 0f;
+
+        headMultiAimConstraint.weight = Mathf.MoveTowards(
+            headMultiAimConstraint.weight,
+            targetWeight,
+            transitionSpeed * Time.deltaTime
+        );
     }
 }

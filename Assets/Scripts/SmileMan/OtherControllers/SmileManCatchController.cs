@@ -30,7 +30,8 @@ public sealed class SmileManCatchController : MonoBehaviour
     public bool BeginCatch(
     object blocker,
     string customAnimationState = null,
-    bool switchCamera = true)
+    bool switchCamera = true,
+    bool copyPlayerCameraTransform = false)
     {
         if (IsCatching || blocker == null)
             return false;
@@ -52,12 +53,15 @@ public sealed class SmileManCatchController : MonoBehaviour
         IsFinished = false;
         didSwitchCamera = switchCamera;
 
-        playerStateSwitcher.DeactivatePlayerControl(currentBlocker, true);
+        playerStateSwitcher.DeactivatePlayerControl(currentBlocker, false);
 
         // Переключаем камеру только если это разрешено
         if (didSwitchCamera && cameraController != null)
         {
-            cameraController.SwitchToCutsceneCamera(catchCamera);
+            if (copyPlayerCameraTransform)
+                cameraController.SwitchToCutsceneCameraFromCurrentView(catchCamera);
+            else
+                cameraController.SwitchToCutsceneCamera(catchCamera);
         }
 
         animationController.SetRunning(false);

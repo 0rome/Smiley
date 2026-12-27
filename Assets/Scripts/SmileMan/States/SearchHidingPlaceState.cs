@@ -84,15 +84,14 @@ public sealed class SearchHidingPlaceState : SmileManState
             {
                 if (Controller.CatchController != null)
                 {
-                    // БЫЛО:
-                    // Controller.CatchController.BeginCatch(this, hidingPlace.EnemyCatchState);
-
-                    // СТАЛО: передаём false, чтобы камера не переключалась
+                    ////////////////////////////////////// ВЫЗОВ ПОИМКИ В УКРЫТИИ
                     Controller.CatchController.BeginCatch(
                         this,
                         hidingPlace.EnemyCatchState,
-                        switchCamera: false
+                        switchCamera: true,
+                        copyPlayerCameraTransform: true
                     );
+                    ////////////////////////////////////// ВЫЗОВ ПОИМКИ В УКРЫТИИ
                 }
                 else
                 {
