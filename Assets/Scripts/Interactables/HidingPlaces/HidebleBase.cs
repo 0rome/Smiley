@@ -20,6 +20,7 @@ public abstract class HidebleBase : InteractableBase
 
     [Inject] protected PlayerHidingState playerHidingState;
     [Inject] protected PlayerStateSwitcher playerStateSwitcher;
+    [Inject] protected ScreenClueManager screenClueManager;
 
     public Transform EnemySearchPoint => enemySearchPoint;
     public string EnemySearchTrigger => enemySearchTrigger;

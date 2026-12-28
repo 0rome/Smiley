@@ -4,7 +4,7 @@ using DG.Tweening;
 using UnityEngine;
 using Zenject;
 
-public class HidingCloset : HidebleBase
+public class HidingCloset : HidebleBase, IHideableCatchHandler
 {
     [Header("Settings")]
     [SerializeField] private Vector3 doorOpenRotation;
@@ -16,8 +16,6 @@ public class HidingCloset : HidebleBase
     [SerializeField] private Transform hidingPoint;
     [SerializeField] private Transform closetDoorTransform;
 
-    [Inject] private ScreenClueManager screenClueManager;
-
     private Transform playerTransform;
     private Vector3 doorClosedRotation;
 
@@ -26,6 +24,27 @@ public class HidingCloset : HidebleBase
         playerTransform = playerStateSwitcher.transform;
 
         doorClosedRotation = closetDoorTransform.localEulerAngles;
+    }
+
+    public async UniTask PrepareForCatchAsync()
+    {
+        if (isAnimating)
+            return;
+
+        Debug.Log("CatchAnimationCloset");
+    
+        isAnimating = true;
+        IsPlayerHidingAnimation = true;
+
+        MakeHideSound();
+
+        await closetDoorTransform
+            .DOLocalRotate(doorOpenRotation, doorOpenSpeed)
+            .SetEase(Ease.InOutSine)
+            .AsyncWaitForCompletion();
+
+        IsPlayerHidingAnimation = false;
+        isAnimating = false;
     }
 
     public override void HidePlayer()
