@@ -21,6 +21,8 @@ public sealed class SmileManCatchController : MonoBehaviour
 
     [Inject] private ScreenBlurManager screenBlurManager;
     [Inject] private GameManager gameManager;
+    [Inject] private PlayerHidingState playerHidingState;
+    [Inject] private MusicAndJumpscares musicAndJumpscares;
 
     private object currentBlocker;
     private CancellationTokenSource catchCancellation;
@@ -63,6 +65,8 @@ public sealed class SmileManCatchController : MonoBehaviour
             ? defaultCatchState
             : customAnimationState;
 
+        musicAndJumpscares.PlayCatchSound();
+
         CatchAsync(
             targetState,
             copyPlayerCameraTransform,
@@ -80,9 +84,16 @@ public sealed class SmileManCatchController : MonoBehaviour
         try
         {
             // Сначала подготавливаем укрытие.
-            if (currentBlocker is HidebleBase hidingPlace &&
-                hidingPlace is IHideableCatchHandler handler)
+            // Получаем фактическое укрытие игрока.
+            HidebleBase hidingPlace = playerHidingState != null
+                ? playerHidingState.CurrentHidingPlace
+                : null;
+
+            // Подготавливаем укрытие, если оно поддерживает специальную поимку.
+            if (hidingPlace is IHideableCatchHandler handler)
             {
+                Debug.Log($"Подготовка укрытия к поимке: {hidingPlace.name}");
+
                 await handler.PrepareForCatchAsync();
             }
 
@@ -124,32 +135,44 @@ public sealed class SmileManCatchController : MonoBehaviour
     }
 
     private async UniTask PlayCatchAnimationAsync(
-        string targetState,
-        CancellationToken cancellationToken)
+    string targetState,
+    CancellationToken cancellationToken)
     {
         Animator animator = animationController.Animator;
 
         animationController.CrossFade(targetState, transitionDuration);
 
-        // Ждём перехода в нужное состояние Animator.
+        // 1. Ждём перехода в нужное состояние Animator.
         await UniTask.WaitUntil(
             () => animator.GetCurrentAnimatorStateInfo(0).IsName(targetState),
             cancellationToken: cancellationToken
         );
 
-        await UniTask.Delay(
-            1500,
-            cancellationToken: cancellationToken
-        );
+        // 2. Ждём момента, когда до конца анимации останется <= длительности блюра.
+        // Замените screenBlurManager.Duration на ваше свойство/поле длительности.
+        float blurDuration = screenBlurManager.Duration;
 
-        screenBlurManager.PlayForward();
-
-        // Ждём окончания анимации.
         await UniTask.WaitUntil(
             () =>
             {
                 AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+                if (!state.IsName(targetState))
+                    return true;
 
+                float remainingTime = state.length * (1f - state.normalizedTime);
+                return remainingTime <= blurDuration;
+            },
+            cancellationToken: cancellationToken
+        );
+
+        // 3. Запускаем размытие.
+        screenBlurManager.PlayForward();
+
+        // 4. Ждём полного окончания анимации.
+        await UniTask.WaitUntil(
+            () =>
+            {
+                AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
                 return !state.IsName(targetState) || state.normalizedTime >= 1f;
             },
             cancellationToken: cancellationToken

@@ -45,6 +45,8 @@ public class GameManager : MonoBehaviour
             playerHidingState.StopHiding();
         }
 
+        // Что то запустить тут 
+
         screenBlurManager.PlayBackward(3f);
 
         smileManController.gameObject.SetActive(false);

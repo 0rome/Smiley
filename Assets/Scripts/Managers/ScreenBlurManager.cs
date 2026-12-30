@@ -35,6 +35,8 @@ public class ScreenBlurManager : MonoBehaviour
     private Tween effectTween;
     private CustomPass screenPass;
 
+    public float Duration => duration;
+
     private static readonly int BlurID = Shader.PropertyToID("_Blur");
     private static readonly int DistortionID = Shader.PropertyToID("_Distortion");
     private static readonly int ChromaticID = Shader.PropertyToID("_Chromatic");

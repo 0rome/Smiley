@@ -1,82 +1,175 @@
+
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Zenject;
 using System.Threading;
 
-public class MusicAndJumpscares : MonoBehaviour
+public sealed class MusicAndJumpscares : MonoBehaviour
 {
-    [SerializeField] private AudioSource mainAudioSource;
+    [Header("Audio Sources")]
+    [SerializeField] private AudioSource mainIdleMusic;
+    [SerializeField] private AudioSource mainChaseMusic;
+    [SerializeField] private AudioSource jumpscareAudioSource;
+
+    [Header("Chase Music")]
     [SerializeField] private AudioClip[] chasingMusic;
+
+    [Header("Catch Sounds")]
+    [SerializeField] private AudioClip[] catchSounds;
 
     [Header("Fade Settings")]
     [SerializeField] private float fadeDuration = 1f;
 
     [Inject] private SmileManController smileManController;
 
-    private float mainAudioSourceVolume;
-    private SmileManStateType _previousState;
-    private CancellationTokenSource _fadeCts;
+    private float idleVolume;
+    private float chaseVolume;
+
+    private SmileManStateType previousState;
+    private CancellationTokenSource transitionCts;
+
+    private bool isInitialized;
 
     private void Start()
     {
-        mainAudioSourceVolume = mainAudioSource.volume;
+        idleVolume = mainIdleMusic.volume;
+        chaseVolume = mainChaseMusic.volume;
+
+        mainIdleMusic.volume = idleVolume;
+        mainChaseMusic.volume = 0f;
+
+        if (!mainIdleMusic.isPlaying)
+            mainIdleMusic.Play();
+
+        mainChaseMusic.Stop();
+
+        previousState = smileManController.smileManState;
+        isInitialized = true;
+
+        if (previousState == SmileManStateType.ChasingPlayer)
+            SwitchMusic(true);
     }
 
-    private void Update() => CheckStateChanges();
+    private void Update()
+    {
+        if (!isInitialized)
+            return;
+
+        CheckStateChanges();
+    }
+    
+    public void PlayCatchSound()
+    {
+        if (catchSounds == null || catchSounds.Length == 0)
+            return;
+
+        AudioClip clip = catchSounds[
+            Random.Range(0, catchSounds.Length)
+        ];
+
+        jumpscareAudioSource.PlayOneShot(clip);
+    }
 
     private void CheckStateChanges()
     {
         var currentState = smileManController.smileManState;
-        if (currentState == _previousState) return;
 
-        _previousState = currentState;
+        if (currentState == previousState)
+            return;
 
-        switch (currentState)
+        previousState = currentState;
+
+        SwitchMusic(currentState == SmileManStateType.ChasingPlayer);
+    }
+
+    private void SwitchMusic(bool isChasing)
+    {
+        transitionCts?.Cancel();
+        transitionCts?.Dispose();
+
+        transitionCts = new CancellationTokenSource();
+
+        if (isChasing)
         {
-            case SmileManStateType.ChasingPlayer:
-                _fadeCts?.Cancel();
-                _fadeCts = null;
-                mainAudioSource.volume = mainAudioSourceVolume;
+            PlayRandomClip(chasingMusic);
 
-                if (!mainAudioSource.isPlaying)
-                {
-                    PlayRandomClip(chasingMusic);
-                }
-                break;
-
-            default:
-                if (mainAudioSource.isPlaying && _fadeCts == null)
-                {
-                    _fadeCts = new CancellationTokenSource();
-                    FadeOutAsync(fadeDuration, _fadeCts.Token).Forget();
-                }
-                break;
+            if (!mainChaseMusic.isPlaying)
+                mainChaseMusic.Play();
         }
+        else
+        {
+            if (isChasing)
+            {
+                // Chase Music запускается как раньше.
+            }
+            else
+            {
+                if (mainIdleMusic.isPlaying == false)
+                    mainIdleMusic.UnPause();
+            }
+        }
+
+        CrossfadeAsync(
+            isChasing,
+            transitionCts.Token
+        ).Forget();
     }
 
     private void PlayRandomClip(AudioClip[] clips)
     {
-        if (clips == null || clips.Length == 0) return;
-        mainAudioSource.clip = clips[Random.Range(0, clips.Length)];
-        mainAudioSource.Play();
+        if (clips == null || clips.Length == 0)
+            return;
+
+        mainChaseMusic.clip =
+            clips[Random.Range(0, clips.Length)];
     }
 
-    private async UniTask FadeOutAsync(float duration, CancellationToken token)
+    private async UniTask CrossfadeAsync(
+        bool isChasing,
+        CancellationToken token)
     {
-        float startVolume = mainAudioSource.volume;
+        float startIdle = mainIdleMusic.volume;
+        float startChase = mainChaseMusic.volume;
+
+        float targetIdle = isChasing ? 0f : idleVolume;
+        float targetChase = isChasing ? chaseVolume : 0f;
+
         float elapsed = 0f;
 
-        while (elapsed < duration)
+        while (elapsed < fadeDuration)
         {
+            token.ThrowIfCancellationRequested();
+
             elapsed += Time.deltaTime;
-            mainAudioSource.volume = Mathf.Lerp(startVolume, 0f, elapsed / duration);
-            await UniTask.Yield(PlayerLoopTiming.Update, cancellationToken: token);
+
+            float t = fadeDuration > 0f
+                ? Mathf.Clamp01(elapsed / fadeDuration)
+                : 1f;
+
+            mainIdleMusic.volume =
+                Mathf.Lerp(startIdle, targetIdle, t);
+
+            mainChaseMusic.volume =
+                Mathf.Lerp(startChase, targetChase, t);
+
+            await UniTask.Yield(
+                PlayerLoopTiming.Update,
+                cancellationToken: token
+            );
         }
 
-        mainAudioSource.volume = 0f;
-        mainAudioSource.Stop();
-        _fadeCts = null;
+        mainIdleMusic.volume = targetIdle;
+        mainChaseMusic.volume = targetChase;
+
+        if (isChasing)
+            mainIdleMusic.Pause();
+        else
+            mainChaseMusic.Stop();
     }
 
-    private void OnDestroy() => _fadeCts?.Cancel();
+    private void OnDestroy()
+    {
+        transitionCts?.Cancel();
+        transitionCts?.Dispose();
+    }
 }
