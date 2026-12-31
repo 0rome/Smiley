@@ -49,7 +49,7 @@ public class GameManager : MonoBehaviour
 
         screenBlurManager.PlayBackward(3f);
 
-        smileManController.gameObject.SetActive(false);
+        //smileManController.gameObject.SetActive(false);
 
         int randNum = GetRandomNum(playerStartPoints);
 
@@ -66,7 +66,7 @@ public class GameManager : MonoBehaviour
 
         await UniTask.WaitForSeconds(1f);
 
-        smileManController.gameObject.SetActive(true);
+        //smileManController.gameObject.SetActive(true);
         smileManController.Perception.SetDetectionEnabled(true);
     }
     private void StartFirstDay()
